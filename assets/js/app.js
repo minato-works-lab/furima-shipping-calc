@@ -1,0 +1,850 @@
+(function () {
+  'use strict';
+
+  const DATA = window.FURIMA_DATA;
+  const STORAGE_KEY = 'furima_calc_prefs_v2';
+  const INITIAL_VISIBLE_COUNT = 15;
+  const ALLOWED_PLATFORMS = new Set(['all', 'mercari', 'rakuma', 'yahoo']);
+
+  const DIM_MIN = 0.1;
+  const DIM_MAX = 200;
+  const WEIGHT_MIN = 1;
+  const WEIGHT_MAX = 30000;
+
+  const SAVING_THRESHOLD_THICKNESS = 1.0;
+  const SAVING_THRESHOLD_WEIGHT = 100;
+  const SAVING_THRESHOLD_SUM = 5.0;
+
+  // --- Data Schema Validation ---
+  function validateRateData(data) {
+    if (!data || typeof data !== 'object') return false;
+    if (!data.PLATFORMS || !data.PRESETS || !data.DEFAULTS) return false;
+    if (!Array.isArray(data.THICKNESS_QUICK_VALUES) || !Array.isArray(data.METHODS)) return false;
+    if (data.METHODS.length === 0) return false;
+
+    const numericFields = ['fee', 'boxFee', 'maxL', 'maxW', 'maxH', 'maxSum', 'maxWeight'];
+    for (const m of data.METHODS) {
+      if (!m || typeof m !== 'object') return false;
+      if (typeof m.id !== 'string' || typeof m.name !== 'string') return false;
+      if (!Object.prototype.hasOwnProperty.call(data.PLATFORMS, m.platform)) return false;
+      for (const field of numericFields) {
+        if (!Number.isFinite(m[field]) || m[field] < 0) return false;
+      }
+    }
+    return true;
+  }
+
+  // --- DOM Helper (XSS-safe: no innerHTML) ---
+  function createEl(tag, options, children) {
+    const node = document.createElement(tag);
+    if (options) {
+      if (options.className) node.className = options.className;
+      if (options.text !== undefined) node.textContent = String(options.text);
+      if (options.attrs) {
+        Object.keys(options.attrs).forEach((key) => {
+          const val = options.attrs[key];
+          if (val !== undefined && val !== null) {
+            node.setAttribute(key, String(val));
+          }
+        });
+      }
+      if (options.onClick) {
+        node.addEventListener('click', options.onClick);
+      }
+    }
+    if (Array.isArray(children)) {
+      children.forEach((child) => {
+        if (child !== null && child !== undefined) {
+          node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
+        }
+      });
+    }
+    return node;
+  }
+
+  function clearEl(node) {
+    while (node.firstChild) {
+      node.removeChild(node.firstChild);
+    }
+  }
+
+  // --- Validation & Formatting ---
+  function parseStrictNumber(raw) {
+    if (typeof raw === 'number') {
+      return Number.isFinite(raw) ? raw : NaN;
+    }
+    if (typeof raw !== 'string') return NaN;
+    const trimmed = raw.trim();
+    if (trimmed === '' || /[eE]/.test(trimmed)) return NaN;
+    const num = Number(trimmed);
+    return Number.isFinite(num) ? num : NaN;
+  }
+
+  function validateDimension(raw) {
+    const num = parseStrictNumber(raw);
+    if (!Number.isFinite(num)) return null;
+    const rounded = Math.round(num * 100) / 100;
+    if (rounded < DIM_MIN || rounded > DIM_MAX) return null;
+    return rounded;
+  }
+
+  function validateWeight(raw) {
+    const num = parseStrictNumber(raw);
+    if (!Number.isFinite(num)) return null;
+    const rounded = Math.round(num * 10) / 10;
+    if (rounded < WEIGHT_MIN || rounded > WEIGHT_MAX) return null;
+    return rounded;
+  }
+
+  function formatYen(n) {
+    return n.toLocaleString('ja-JP') + '円';
+  }
+
+  function formatNumber(n, digits) {
+    return Number(n.toFixed(digits)).toString();
+  }
+
+  // --- DOM References ---
+  const elLength = document.getElementById('input-length');
+  const elWidth = document.getElementById('input-width');
+  const elHeight = document.getElementById('input-height');
+  const elWeight = document.getElementById('input-weight');
+  const elDimSum = document.getElementById('dim-sum');
+  const elWeightKg = document.getElementById('weight-kg');
+  const elIncludeBox = document.getElementById('opt-include-box');
+  const elAnonOnly = document.getElementById('opt-anon-only');
+  const elIncludeEco = document.getElementById('opt-include-eco');
+  const elSavePrefs = document.getElementById('opt-save-prefs');
+  const elBest = document.getElementById('best-result-container');
+  const elSaving = document.getElementById('saving-advice-container');
+  const elList = document.getElementById('results-list');
+  const elShowMoreWrap = document.getElementById('show-more-container');
+  const elCount = document.getElementById('match-count');
+  const elCopyBtn = document.getElementById('copy-result-btn');
+  const elResetBtn = document.getElementById('reset-btn');
+  const elToast = document.getElementById('toast');
+  const elToggleTableBtn = document.getElementById('toggle-table-btn');
+  const elRateTablePanel = document.getElementById('rate-table-panel');
+  const elToggleTableIcon = document.getElementById('toggle-table-icon');
+
+  const platformButtons = Array.from(document.querySelectorAll('.platform-btn'));
+  const presetButtons = Array.from(document.querySelectorAll('.preset-btn'));
+  const thicknessButtons = Array.from(document.querySelectorAll('.thickness-btn'));
+  const faqButtons = Array.from(document.querySelectorAll('.faq-trigger'));
+
+  if (!validateRateData(DATA)) {
+    if (elBest) {
+      clearEl(elBest);
+      elBest.appendChild(
+        createEl('div', {
+          className: 'alert-card alert-warning',
+          attrs: { role: 'alert' },
+          text: '料金データの読み込みまたは検証に失敗しました。ページを再読み込みしてください。'
+        })
+      );
+    }
+    return;
+  }
+
+  const { PLATFORMS, PRESETS, THICKNESS_QUICK_VALUES, DEFAULTS, METHODS } = DATA;
+  const ALLOWED_THICKNESS = new Set(THICKNESS_QUICK_VALUES);
+
+  const state = {
+    platform: DEFAULTS.platform,
+    length: DEFAULTS.length,
+    width: DEFAULTS.width,
+    height: DEFAULTS.height,
+    weight: DEFAULTS.weight,
+    includeBox: DEFAULTS.includeBox,
+    anonOnly: DEFAULTS.anonOnly,
+    includeEco: DEFAULTS.includeEco,
+    savePrefs: false,
+    showAllResults: false,
+    lastBest: null
+  };
+
+  // --- Opt-in localStorage Persistence ---
+  function safeStorageGet(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  function safeStorageSet(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (_e) {
+      // Ignore storage quota or private mode errors
+    }
+  }
+
+  function safeStorageRemove(key) {
+    try {
+      window.localStorage.removeItem(key);
+    } catch (_e) {
+      // Ignore storage errors
+    }
+  }
+
+  function loadSavedPreferences() {
+    const raw = safeStorageGet(STORAGE_KEY);
+    if (!raw) return;
+
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') {
+        safeStorageRemove(STORAGE_KEY);
+        return;
+      }
+
+      const validPlatform = ALLOWED_PLATFORMS.has(parsed.platform) ? parsed.platform : DEFAULTS.platform;
+      const validL = validateDimension(parsed.length);
+      const validW = validateDimension(parsed.width);
+      const validH = validateDimension(parsed.height);
+      const validG = validateWeight(parsed.weight);
+
+      if (validL === null || validW === null || validH === null || validG === null) {
+        safeStorageRemove(STORAGE_KEY);
+        return;
+      }
+
+      state.platform = validPlatform;
+      state.length = validL;
+      state.width = validW;
+      state.height = validH;
+      state.weight = validG;
+      state.includeBox = typeof parsed.includeBox === 'boolean' ? parsed.includeBox : DEFAULTS.includeBox;
+      state.anonOnly = typeof parsed.anonOnly === 'boolean' ? parsed.anonOnly : DEFAULTS.anonOnly;
+      state.includeEco = typeof parsed.includeEco === 'boolean' ? parsed.includeEco : DEFAULTS.includeEco;
+      state.savePrefs = true;
+    } catch (_e) {
+      safeStorageRemove(STORAGE_KEY);
+    }
+  }
+
+  function persistPreferences() {
+    if (!state.savePrefs) {
+      safeStorageRemove(STORAGE_KEY);
+      return;
+    }
+    const l = validateDimension(state.length);
+    const w = validateDimension(state.width);
+    const h = validateDimension(state.height);
+    const g = validateWeight(state.weight);
+    if (l === null || w === null || h === null || g === null) return;
+
+    const payload = {
+      platform: ALLOWED_PLATFORMS.has(state.platform) ? state.platform : DEFAULTS.platform,
+      length: l,
+      width: w,
+      height: h,
+      weight: g,
+      includeBox: Boolean(state.includeBox),
+      anonOnly: Boolean(state.anonOnly),
+      includeEco: Boolean(state.includeEco)
+    };
+    safeStorageSet(STORAGE_KEY, JSON.stringify(payload));
+  }
+
+  // --- Core Calculation ---
+  function fitsMethod(m, l, w, h, weight) {
+    const dims = [l, w, h].sort((a, b) => b - a);
+    const sum = dims[0] + dims[1] + dims[2];
+    return (
+      dims[0] <= m.maxL + 1e-6 &&
+      dims[1] <= m.maxW + 1e-6 &&
+      dims[2] <= m.maxH + 1e-6 &&
+      sum <= m.maxSum + 1e-6 &&
+      weight <= m.maxWeight
+    );
+  }
+
+  function getEffectiveCost(m) {
+    return state.includeBox ? m.fee + m.boxFee : m.fee;
+  }
+
+  function filterByPlatformAndOptions(m, opts) {
+    if (opts.platform !== 'all' && m.platform !== opts.platform && m.platform !== 'common') {
+      return false;
+    }
+    if (opts.anonOnly && !m.anon) return false;
+    if (!opts.includeEco && m.isEco) return false;
+    return true;
+  }
+
+  function findSavingAdvices(l, w, h, g, bestCost) {
+    const dims = [l, w, h].sort((a, b) => b - a);
+    const sum = dims[0] + dims[1] + dims[2];
+    const advices = [];
+
+    for (const m of METHODS) {
+      if (!filterByPlatformAndOptions(m, state)) continue;
+      if (fitsMethod(m, l, w, h, g)) continue;
+
+      const candidateCost = getEffectiveCost(m);
+      const saving = bestCost - candidateCost;
+      if (saving <= 0) continue;
+
+      // 1) Thickness (smallest dimension) reduction <= 1.0cm
+      const thicknessDiffRaw = dims[2] - m.maxH;
+      const thicknessDiff = Math.round(thicknessDiffRaw * 10) / 10;
+      if (thicknessDiff > 0 && thicknessDiff <= SAVING_THRESHOLD_THICKNESS) {
+        if (
+          dims[0] <= m.maxL + 1e-6 &&
+          dims[1] <= m.maxW + 1e-6 &&
+          sum - thicknessDiffRaw <= m.maxSum + 1e-6 &&
+          g <= m.maxWeight
+        ) {
+          advices.push({
+            method: m,
+            saving,
+            reason: `厚さをあと ${formatNumber(thicknessDiff, 1)}cm 抑えると`,
+            metricWeight: thicknessDiff
+          });
+          continue;
+        }
+      }
+
+      // 2) Weight reduction <= 100g
+      const weightDiffRaw = g - m.maxWeight;
+      const weightDiff = Math.ceil(weightDiffRaw);
+      if (weightDiff > 0 && weightDiff <= SAVING_THRESHOLD_WEIGHT) {
+        if (
+          dims[0] <= m.maxL + 1e-6 &&
+          dims[1] <= m.maxW + 1e-6 &&
+          dims[2] <= m.maxH + 1e-6 &&
+          sum <= m.maxSum + 1e-6
+        ) {
+          advices.push({
+            method: m,
+            saving,
+            reason: `重さをあと ${weightDiff}g 軽くすると`,
+            metricWeight: weightDiff / 100
+          });
+          continue;
+        }
+      }
+
+      // 3) 3-side sum reduction <= 5.0cm
+      const sumDiffRaw = sum - m.maxSum;
+      const sumDiff = Math.round(sumDiffRaw * 10) / 10;
+      if (sumDiff > 0 && sumDiff <= SAVING_THRESHOLD_SUM) {
+        if (
+          dims[0] <= m.maxL + 1e-6 &&
+          dims[1] <= m.maxW + 1e-6 &&
+          dims[2] <= m.maxH + 1e-6 &&
+          g <= m.maxWeight
+        ) {
+          advices.push({
+            method: m,
+            saving,
+            reason: `3辺合計をあと ${formatNumber(sumDiff, 1)}cm 縮めると`,
+            metricWeight: sumDiff
+          });
+        }
+      }
+    }
+
+    advices.sort((a, b) => b.saving - a.saving || a.metricWeight - b.metricWeight);
+    return advices.slice(0, 1);
+  }
+
+  // --- UI Sync ---
+  function syncInputsFromState() {
+    elLength.value = state.length;
+    elWidth.value = state.width;
+    elHeight.value = state.height;
+    elWeight.value = state.weight;
+    elIncludeBox.checked = Boolean(state.includeBox);
+    elAnonOnly.checked = Boolean(state.anonOnly);
+    elIncludeEco.checked = Boolean(state.includeEco);
+    elSavePrefs.checked = Boolean(state.savePrefs);
+  }
+
+  function syncPressedStates(l, w, h, g) {
+    platformButtons.forEach((btn) => {
+      const isActive = btn.dataset.platform === state.platform;
+      btn.classList.toggle('tab-active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+
+    presetButtons.forEach((btn) => {
+      const key = btn.dataset.preset;
+      const p = Object.prototype.hasOwnProperty.call(PRESETS, key) ? PRESETS[key] : null;
+      const isMatch =
+        p !== null &&
+        l === p.l &&
+        w === p.w &&
+        h === p.h &&
+        g === p.g;
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    });
+
+    thicknessButtons.forEach((btn) => {
+      const val = Number(btn.dataset.thickness);
+      const isMatch = h !== null && Number.isFinite(val) && Math.abs(h - val) < 1e-6;
+      btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    });
+  }
+
+  function renderSavingBanner(advices) {
+    clearEl(elSaving);
+    if (!advices || advices.length === 0) {
+      elSaving.hidden = true;
+      return;
+    }
+
+    const top = advices[0];
+    const pf = PLATFORMS[top.method.platform];
+    const textBody = `${top.reason}「${pf.name}・${top.method.name}」(${formatYen(getEffectiveCost(top.method))}) が使えて ${formatYen(top.saving)} おトクになります。`;
+
+    elSaving.hidden = false;
+    elSaving.appendChild(
+      createEl('div', { className: 'saving-banner' }, [
+        createEl('span', { className: 'saving-icon', attrs: { 'aria-hidden': 'true' }, text: '💡' }),
+        createEl('div', { className: 'saving-content' }, [
+          createEl('span', { className: 'saving-title', text: '節約アドバイス：' }),
+          createEl('span', { text: textBody })
+        ])
+      ])
+    );
+  }
+
+  function renderBestCard(best) {
+    clearEl(elBest);
+    const pInfo = PLATFORMS[best.platform];
+    const breakdown =
+      best.boxFee > 0
+        ? `送料 ${formatYen(best.fee)} ＋ ${best.boxNote}`
+        : `送料のみ（${best.boxNote}）`;
+
+    const card = createEl('div', { className: 'best-card' }, [
+      createEl('div', { className: 'best-top' }, [
+        createEl('div', { className: 'badge-row' }, [
+          createEl('span', { className: 'badge badge-best', text: '最安おすすめ' }),
+          createEl('span', { className: `badge ${pInfo.badgeClass}`, text: pInfo.name }),
+          createEl('span', {
+            className: `badge ${best.anon ? 'badge-anon-dark' : 'badge-nonanon-dark'}`,
+            text: best.anon ? '匿名配送' : '非匿名'
+          })
+        ]),
+        createEl('span', { className: 'best-carrier', text: best.carrier })
+      ]),
+      createEl('div', { className: 'best-body' }, [
+        createEl('div', null, [
+          createEl('div', { className: 'best-name', text: best.name }),
+          createEl('div', { className: 'best-note', text: best.note }),
+          createEl('div', { className: 'best-place', text: `発送場所：${best.place}` })
+        ]),
+        createEl('div', { className: 'best-price-box' }, [
+          createEl('div', {
+            className: 'best-price-label',
+            text: state.includeBox ? '資材費込み実質' : '送料のみ'
+          }),
+          createEl('div', { className: 'best-price', text: formatYen(best.totalCost) }),
+          createEl('div', { className: 'best-breakdown', text: breakdown })
+        ])
+      ])
+    ]);
+
+    elBest.appendChild(card);
+  }
+
+  function renderEmptyState(l, w, h, g) {
+    clearEl(elBest);
+    clearEl(elSaving);
+    elSaving.hidden = true;
+
+    const sum = l + w + h;
+    const actions = [];
+
+    if (state.anonOnly) {
+      const hasNonAnon = METHODS.some(
+        (m) =>
+          filterByPlatformAndOptions(m, { ...state, anonOnly: false }) &&
+          fitsMethod(m, l, w, h, g)
+      );
+      if (hasNonAnon) {
+        actions.push(
+          createEl('button', {
+            className: 'recovery-btn',
+            attrs: { type: 'button' },
+            text: '非匿名配送も含めて検索',
+            onClick: () => {
+              state.anonOnly = false;
+              elAnonOnly.checked = false;
+              persistPreferences();
+              render();
+            }
+          })
+        );
+      }
+    }
+
+    if (state.platform !== 'all') {
+      const hasAnyPlatform = METHODS.some(
+        (m) =>
+          filterByPlatformAndOptions(m, { ...state, platform: 'all' }) &&
+          fitsMethod(m, l, w, h, g)
+      );
+      if (hasAnyPlatform) {
+        actions.push(
+          createEl('button', {
+            className: 'recovery-btn',
+            attrs: { type: 'button' },
+            text: 'すべてのアプリで比較',
+            onClick: () => {
+              state.platform = 'all';
+              persistPreferences();
+              render();
+            }
+          })
+        );
+      }
+    }
+
+    const descText =
+      sum > 200 || g > 30000
+        ? '3辺合計200cmまたは重量30kgを超えている場合、メルカリの「梱包・発送たのメル便」やYahoo!フリマの「おまかせ配送」（〜450サイズ）をご検討ください。'
+        : '条件に一致する配送方法がありませんでした。サイズや重量、または絞り込み条件を見直してください。';
+
+    const emptyBox = createEl('div', { className: 'alert-card alert-empty' }, [
+      createEl('p', { className: 'alert-title', text: '条件に合う配送方法が見つかりませんでした' }),
+      createEl('p', { className: 'alert-desc', text: descText })
+    ]);
+
+    if (actions.length > 0) {
+      emptyBox.appendChild(createEl('div', { className: 'recovery-actions' }, actions));
+    }
+
+    elBest.appendChild(emptyBox);
+  }
+
+  function renderResultsList(matched, bestCost) {
+    clearEl(elList);
+    clearEl(elShowMoreWrap);
+
+    const visibleItems = state.showAllResults
+      ? matched
+      : matched.slice(0, INITIAL_VISIBLE_COUNT);
+
+    visibleItems.forEach((m, idx) => {
+      const pf = PLATFORMS[m.platform];
+      const diff = m.totalCost - bestCost;
+      const boxText =
+        m.boxFee > 0
+          ? `送料${formatYen(m.fee)}＋${m.boxNote}`
+          : `送料のみ（${m.boxNote}）`;
+
+      const diffNode =
+        idx === 0
+          ? createEl('span', { className: 'diff-best', text: '最安' })
+          : createEl('span', { className: 'diff-plus', text: `+${formatYen(diff)}` });
+
+      const item = createEl(
+        'article',
+        { className: `result-item${idx === 0 ? ' is-cheapest' : ''}` },
+        [
+          createEl('div', { className: 'result-main' }, [
+            createEl('div', { className: 'result-meta' }, [
+              createEl('span', { className: `tag ${pf.badgeClass}`, text: pf.name }),
+              createEl('span', { className: 'result-carrier', text: m.carrier }),
+              createEl('span', {
+                className: `tag ${m.anon ? 'tag-anon' : 'tag-nonanon'}`,
+                text: m.anon ? '匿名' : '非匿名'
+              }),
+              createEl('span', {
+                className: `tag ${m.track ? 'tag-track' : 'tag-notrack'}`,
+                text: m.track ? '追跡あり' : '追跡なし'
+              })
+            ]),
+            createEl('div', { className: 'result-name', text: m.name }),
+            createEl('div', {
+              className: 'result-note',
+              text: `${m.note} ／ 発送：${m.place}`
+            })
+          ]),
+          createEl('div', { className: 'result-price-col' }, [
+            createEl('div', { className: 'result-price-row' }, [
+              diffNode,
+              createEl('span', { className: 'result-price', text: formatYen(m.totalCost) })
+            ]),
+            createEl('div', { className: 'result-breakdown', text: boxText })
+          ])
+        ]
+      );
+
+      elList.appendChild(item);
+    });
+
+    if (matched.length > INITIAL_VISIBLE_COUNT) {
+      const remaining = matched.length - INITIAL_VISIBLE_COUNT;
+      const label = state.showAllResults
+        ? '上位15件のみ表示に戻す'
+        : `すべて表示（残り${remaining}件）`;
+
+      elShowMoreWrap.appendChild(
+        createEl('button', {
+          className: 'show-more-btn',
+          attrs: {
+            type: 'button',
+            'aria-expanded': state.showAllResults ? 'true' : 'false'
+          },
+          text: label,
+          onClick: () => {
+            state.showAllResults = !state.showAllResults;
+            render();
+          }
+        })
+      );
+    }
+  }
+
+  function render() {
+    const l = validateDimension(state.length);
+    const w = validateDimension(state.width);
+    const h = validateDimension(state.height);
+    const g = validateWeight(state.weight);
+
+    elLength.setAttribute('aria-invalid', l === null ? 'true' : 'false');
+    elWidth.setAttribute('aria-invalid', w === null ? 'true' : 'false');
+    elHeight.setAttribute('aria-invalid', h === null ? 'true' : 'false');
+    elWeight.setAttribute('aria-invalid', g === null ? 'true' : 'false');
+
+    syncPressedStates(l, w, h, g);
+
+    if (l === null || w === null || h === null || g === null) {
+      state.lastBest = null;
+      elDimSum.textContent = '-';
+      elWeightKg.textContent = '-';
+      elCount.textContent = '(0件)';
+      elCopyBtn.disabled = true;
+
+      clearEl(elBest);
+      clearEl(elSaving);
+      elSaving.hidden = true;
+      clearEl(elList);
+      clearEl(elShowMoreWrap);
+
+      elBest.appendChild(
+        createEl('div', {
+          className: 'alert-card alert-warning',
+          attrs: { role: 'alert' },
+          text: '縦・横・厚さ（0.1〜200cm）、重さ（1〜30,000g）に正しい数値を入力してください。'
+        })
+      );
+      return;
+    }
+
+    const sum = l + w + h;
+    elDimSum.textContent = sum.toFixed(1).replace(/\.0$/, '');
+    elWeightKg.textContent = (g / 1000).toFixed(2).replace(/\.?0+$/, '') || '0';
+
+    const matched = METHODS.filter((m) => {
+      if (!filterByPlatformAndOptions(m, state)) return false;
+      return fitsMethod(m, l, w, h, g);
+    }).map((m) => ({
+      ...m,
+      totalCost: getEffectiveCost(m)
+    }));
+
+    matched.sort((a, b) => a.totalCost - b.totalCost || a.fee - b.fee);
+    elCount.textContent = `(${matched.length}件ヒット)`;
+
+    if (matched.length === 0) {
+      state.lastBest = null;
+      elCopyBtn.disabled = true;
+      clearEl(elList);
+      clearEl(elShowMoreWrap);
+      renderEmptyState(l, w, h, g);
+      return;
+    }
+
+    const best = matched[0];
+    state.lastBest = best;
+    elCopyBtn.disabled = false;
+
+    renderBestCard(best);
+    const advices = findSavingAdvices(l, w, h, g, best.totalCost);
+    renderSavingBanner(advices);
+    renderResultsList(matched, best.totalCost);
+  }
+
+  // --- Toast & Clipboard ---
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('is-visible');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => {
+      elToast.classList.remove('is-visible');
+    }, 2200);
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('最安結果をコピーしました');
+    } catch (_e) {
+      showToast('コピーに失敗しました');
+    }
+    document.body.removeChild(ta);
+  }
+
+  // --- Event Listeners ---
+  platformButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextPlatform = btn.dataset.platform;
+      if (!ALLOWED_PLATFORMS.has(nextPlatform)) return;
+      state.platform = nextPlatform;
+      state.showAllResults = false;
+      persistPreferences();
+      render();
+    });
+  });
+
+  presetButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.preset;
+      if (!Object.prototype.hasOwnProperty.call(PRESETS, key)) return;
+      const p = PRESETS[key];
+      state.length = p.l;
+      state.width = p.w;
+      state.height = p.h;
+      state.weight = p.g;
+      state.showAllResults = false;
+      syncInputsFromState();
+      persistPreferences();
+      render();
+    });
+  });
+
+  thicknessButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = Number(btn.dataset.thickness);
+      if (!ALLOWED_THICKNESS.has(val)) return;
+      state.height = val;
+      elHeight.value = val;
+      state.showAllResults = false;
+      persistPreferences();
+      render();
+    });
+  });
+
+  elResetBtn.addEventListener('click', () => {
+    state.platform = DEFAULTS.platform;
+    state.length = DEFAULTS.length;
+    state.width = DEFAULTS.width;
+    state.height = DEFAULTS.height;
+    state.weight = DEFAULTS.weight;
+    state.includeBox = DEFAULTS.includeBox;
+    state.anonOnly = DEFAULTS.anonOnly;
+    state.includeEco = DEFAULTS.includeEco;
+    state.showAllResults = false;
+    syncInputsFromState();
+    persistPreferences();
+    render();
+    showToast('入力条件を初期値にリセットしました');
+  });
+
+  [
+    [elLength, 'length'],
+    [elWidth, 'width'],
+    [elHeight, 'height'],
+    [elWeight, 'weight']
+  ].forEach(([el, key]) => {
+    el.addEventListener('input', () => {
+      state[key] = el.value;
+      state.showAllResults = false;
+      persistPreferences();
+      render();
+    });
+  });
+
+  elIncludeBox.addEventListener('change', () => {
+    state.includeBox = Boolean(elIncludeBox.checked);
+    persistPreferences();
+    render();
+  });
+
+  elAnonOnly.addEventListener('change', () => {
+    state.anonOnly = Boolean(elAnonOnly.checked);
+    state.showAllResults = false;
+    persistPreferences();
+    render();
+  });
+
+  elIncludeEco.addEventListener('change', () => {
+    state.includeEco = Boolean(elIncludeEco.checked);
+    state.showAllResults = false;
+    persistPreferences();
+    render();
+  });
+
+  elSavePrefs.addEventListener('change', () => {
+    state.savePrefs = Boolean(elSavePrefs.checked);
+    persistPreferences();
+    showToast(state.savePrefs ? '入力条件の保存をONにしました' : '保存データを削除しOFFにしました');
+  });
+
+  elToggleTableBtn.addEventListener('click', () => {
+    const isExpanded = elToggleTableBtn.getAttribute('aria-expanded') === 'true';
+    const nextExpanded = !isExpanded;
+    elToggleTableBtn.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
+    elRateTablePanel.hidden = !nextExpanded;
+    elToggleTableIcon.textContent = nextExpanded ? '－' : '＋';
+  });
+
+  faqButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const panelId = btn.getAttribute('aria-controls');
+      const panel = panelId ? document.getElementById(panelId) : null;
+      if (!panel) return;
+      const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+      const nextExpanded = !isExpanded;
+      btn.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
+      panel.hidden = !nextExpanded;
+      const icon = btn.querySelector('.accordion-icon');
+      if (icon) icon.textContent = nextExpanded ? '－' : '＋';
+    });
+  });
+
+  elCopyBtn.addEventListener('click', () => {
+    if (!state.lastBest) {
+      showToast('コピーできる結果がありません');
+      return;
+    }
+    const l = validateDimension(state.length);
+    const w = validateDimension(state.width);
+    const h = validateDimension(state.height);
+    const g = validateWeight(state.weight);
+    if (l === null || w === null || h === null || g === null) {
+      showToast('コピーできる結果がありません');
+      return;
+    }
+
+    const b = state.lastBest;
+    const pName = PLATFORMS[b.platform].name;
+    const text = `【フリマ送料最安結果】サイズ ${l}×${w}×${h}cm / ${g}g → ${pName}「${b.name}」${formatYen(b.totalCost)}（送料${formatYen(b.fee)}${b.boxFee > 0 ? '＋' + b.boxNote : ''}）`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(text)
+        .then(() => showToast('最安結果をコピーしました'))
+        .catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  });
+
+  // --- Initial Boot ---
+  loadSavedPreferences();
+  syncInputsFromState();
+  render();
+})();

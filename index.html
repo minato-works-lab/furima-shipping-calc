@@ -4,274 +4,441 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google-site-verification" content="q5-9e9ZIeL9qII5chOtDqOf5WzGTGsuzAVTVW-B_Khg" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <title>フリマ送料 最安シミュレーター【2026年最新】メルカリ・楽天ラクマ・Yahoo!フリマ一括比較</title>
   <meta name="description" content="縦・横・厚さ・重さを入力するだけで、メルカリ・楽天ラクマ・Yahoo!フリマの最安配送方法（専用資材費込み）を瞬時に比較できる無料シミュレーター。" />
+  <link rel="canonical" href="https://minato-works-lab.github.io/furima-shipping-calc/" />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <meta property="og:title" content="フリマ送料 最安シミュレーター【2026年最新】｜Minato Works" />
   <meta property="og:description" content="縦・横・厚さ・重さを入力するだけで、メルカリ・楽天ラクマ・Yahoo!フリマの専用資材費込み最安送料を一括比較。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://minato-works-lab.github.io/furima-shipping-calc/" />
-  <meta name="twitter:card" content="summary" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Yu Gothic', Meiryo, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-    }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      opacity: 1;
-    }
-    .tab-active {
-      background-color: #0f172a;
-      color: #ffffff;
-      border-color: #0f172a;
-    }
-    .platform-mercari { background-color: #fee2e2; color: #b91c1c; }
-    .platform-rakuma { background-color: #ede9fe; color: #6d28d9; }
-    .platform-yahoo { background-color: #fef3c7; color: #b45309; }
-    .platform-common { background-color: #e2e8f0; color: #334155; }
-  </style>
+  <meta property="og:image" content="https://minato-works-lab.github.io/furima-shipping-calc/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="フリマ送料 最安シミュレーター【2026年最新】｜Minato Works" />
+  <meta name="twitter:description" content="縦・横・厚さ・重さを入力するだけで、メルカリ・楽天ラクマ・Yahoo!フリマの専用資材費込み最安送料を一括比較。" />
+  <meta name="twitter:image" content="https://minato-works-lab.github.io/furima-shipping-calc/og-image.png" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "フリマ送料 最安シミュレーター",
+        "url": "https://minato-works-lab.github.io/furima-shipping-calc/",
+        "description": "縦・横・厚さ・重さを入力するだけで、メルカリ・楽天ラクマ・Yahoo!フリマの最安配送方法（専用資材費込み）を瞬時に比較できる無料シミュレーター。",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "All",
+        "inLanguage": "ja",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "JPY"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Minato Works",
+          "email": "minato.works.lab@gmail.com"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "「専用資材費込みで比較」をONにすると何が変わりますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "ゆうパケットポストmini（封筒20円）、ゆうパケットポスト（シール5円／専用箱65円）、ゆうパケットプラス（専用箱65円）、宅急便コンパクト（専用BOX70円）などの専用資材費を送料に加算した実質総額で最安値を比較します。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "ネコポスとゆうパケットポストはどちらがお得ですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "重さが1kg超〜2kg以内の場合や郵便ポストから手軽に発送したい場合はゆうパケットポスト（シール5円込み）が有利です。メルカリで1kg以内かつ自前の封筒を使う場合はネコポス（210円）が最安クラスになります。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "厚さ3cmを少し超えた場合、どの配送方法が安いですか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "厚さ4.7cm以内（24.7×19.3cm以内）なら宅急便コンパクト、厚さ7cm以内（24×17cm以内・2kgまで）ならゆうパケットプラスが445円〜520円（専用箱込み）で送れます。60サイズ以上になる前に専用箱系の利用が節約のポイントです。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "エコメルカリ便はどのような条件で利用できますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "対象エリア内での取引かつ、購入者が購入手続き時に「エコメルカリ便での受取を許可」している場合に選択できます。60〜160サイズ（最大10kg）を一律730円で発送できますが、スマリボックス・PUDO投函時は100サイズまでが上限となります。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "匿名配送にこだわらない場合、さらに安く送れますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "はい。「匿名配送のみ」トグルをOFFにすると、定形郵便（110円・50g以内）、定形外郵便 規格内（140円〜）、クリックポスト（185円・追跡あり）などの非匿名配送も含めて最安候補を比較できます。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "入力したサイズや条件は保存されますか？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "初期設定では保存されません。「入力条件を保存する」トグルをONにした場合のみ、お使いのブラウザ（localStorage）にサイズ・重さ・フィルタ設定を保存します。個人情報は一切保存されず、OFFに戻すと即座に削除されます。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <script defer src="./data/shipping-rates.js"></script>
+  <script defer src="./assets/js/app.js"></script>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
   <!-- Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
-    <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-lg shrink-0">¥</div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">フリマ送料 最安シミュレーター</h1>
-          <p class="text-xs text-slate-500 truncate">メルカリ・楽天ラクマ・Yahoo!フリマ対応</p>
-        </div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <a href="#top" id="top" class="brand-link">
+          <div class="brand-mark" aria-hidden="true">¥</div>
+          <div class="brand-text">
+            <span class="brand-kicker">Minato Works</span>
+            <h1 class="site-title">フリマ送料 最安シミュレーター</h1>
+          </div>
+        </a>
+        <span class="verified-badge">
+          <span class="verified-dot" aria-hidden="true"></span>
+          2026/12/03 確認済
+        </span>
       </div>
-      <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full shrink-0">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-        2026/12/03 確認済
-      </span>
+      <nav class="header-nav" aria-label="ページ内ナビゲーション">
+        <a href="#rate-table-section" class="nav-chip">料金早見表</a>
+        <a href="#faq-section" class="nav-chip">よくある質問</a>
+        <a href="#pr-section" class="nav-chip">梱包グッズ</a>
+      </nav>
     </div>
   </header>
 
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 space-y-6">
+  <main class="container main-content">
     <!-- Input Card -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+    <section class="card input-card" aria-label="荷物条件の入力">
       <!-- Platform Tabs -->
-      <div class="space-y-2">
-        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">比較するフリマアプリ</label>
-        <div id="platform-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          <button type="button" data-platform="all" class="platform-btn tab-active px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold transition">すべて比較</button>
-          <button type="button" data-platform="mercari" class="platform-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-sm font-semibold transition">メルカリ</button>
-          <button type="button" data-platform="rakuma" class="platform-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-sm font-semibold transition">楽天ラクマ</button>
-          <button type="button" data-platform="yahoo" class="platform-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 text-sm font-semibold transition">Yahoo!フリマ</button>
+      <fieldset class="field-group">
+        <legend class="group-label">比較するフリマアプリ</legend>
+        <div id="platform-tabs" class="platform-tabs">
+          <button type="button" data-platform="all" class="platform-btn tab-active" aria-pressed="true">すべて比較</button>
+          <button type="button" data-platform="mercari" class="platform-btn" aria-pressed="false">メルカリ</button>
+          <button type="button" data-platform="rakuma" class="platform-btn" aria-pressed="false">楽天ラクマ</button>
+          <button type="button" data-platform="yahoo" class="platform-btn" aria-pressed="false">Yahoo!フリマ</button>
         </div>
-      </div>
+      </fieldset>
 
       <!-- Quick Presets -->
-      <div class="space-y-2">
-        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">よくある荷物から選ぶ（ワンタップ入力）</label>
-        <div id="preset-buttons" class="flex flex-wrap gap-2">
-          <button type="button" data-preset="card" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">トレカ・アクセ</button>
-          <button type="button" data-preset="book" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">文庫本・コミック</button>
-          <button type="button" data-preset="shirt" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">薄手の服・Tシャツ</button>
-          <button type="button" data-preset="cosme" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">コスメ・小型雑貨</button>
-          <button type="button" data-preset="shoes" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">スニーカー・厚手の服</button>
-          <button type="button" data-preset="large" class="preset-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">小型家電・大きめ荷物</button>
+      <fieldset class="field-group">
+        <div class="group-header">
+          <legend class="group-label">よくある荷物から選ぶ（ワンタップ入力）</legend>
+          <button id="reset-btn" type="button" class="reset-btn">リセット</button>
         </div>
-      </div>
+        <div id="preset-buttons" class="preset-list">
+          <button type="button" data-preset="card" class="preset-btn" aria-pressed="false">トレカ・アクセ</button>
+          <button type="button" data-preset="book" class="preset-btn" aria-pressed="false">文庫本・コミック</button>
+          <button type="button" data-preset="shirt" class="preset-btn" aria-pressed="false">薄手の服・Tシャツ</button>
+          <button type="button" data-preset="cosme" class="preset-btn" aria-pressed="false">コスメ・小型雑貨</button>
+          <button type="button" data-preset="shoes" class="preset-btn" aria-pressed="false">スニーカー・厚手の服</button>
+          <button type="button" data-preset="large" class="preset-btn" aria-pressed="false">小型家電・大きめ荷物</button>
+        </div>
+      </fieldset>
 
       <!-- Dimension & Weight Inputs -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-          <label for="input-length" class="block text-xs font-semibold text-slate-600 mb-1">縦（cm）</label>
-          <input id="input-length" type="number" min="0.1" max="200" step="0.1" value="20" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+      <fieldset class="field-group">
+        <legend class="group-label">荷物のサイズ・重さを入力</legend>
+        <div class="dim-grid">
+          <div class="dim-box">
+            <label for="input-length" class="dim-label">縦（cm）</label>
+            <input id="input-length" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" value="20" class="dim-input" aria-invalid="false" />
+          </div>
+          <div class="dim-box">
+            <label for="input-width" class="dim-label">横（cm）</label>
+            <input id="input-width" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" value="15" class="dim-input" aria-invalid="false" />
+          </div>
+          <div class="dim-box">
+            <label for="input-height" class="dim-label">厚さ・高さ（cm）</label>
+            <input id="input-height" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" value="2.5" class="dim-input" aria-invalid="false" />
+          </div>
+          <div class="dim-box">
+            <label for="input-weight" class="dim-label">重さ（g）</label>
+            <input id="input-weight" type="number" inputmode="numeric" min="1" max="30000" step="10" value="250" class="dim-input" aria-invalid="false" />
+          </div>
         </div>
-        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-          <label for="input-width" class="block text-xs font-semibold text-slate-600 mb-1">横（cm）</label>
-          <input id="input-width" type="number" min="0.1" max="200" step="0.1" value="15" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
+
+        <div class="thickness-quick-wrap" role="group" aria-label="厚さのワンタップ補助ボタン">
+          <span class="thickness-quick-label">厚さクイック設定：</span>
+          <div class="thickness-chips">
+            <button type="button" data-thickness="1" class="thickness-btn" aria-pressed="false" aria-label="厚さを1cmに設定">1cm</button>
+            <button type="button" data-thickness="2" class="thickness-btn" aria-pressed="false" aria-label="厚さを2cmに設定">2cm</button>
+            <button type="button" data-thickness="3" class="thickness-btn" aria-pressed="false" aria-label="厚さを3cmに設定">3cm</button>
+            <button type="button" data-thickness="5" class="thickness-btn" aria-pressed="false" aria-label="厚さを5cmに設定">5cm</button>
+            <button type="button" data-thickness="7" class="thickness-btn" aria-pressed="false" aria-label="厚さを7cmに設定">7cm</button>
+          </div>
         </div>
-        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-          <label for="input-height" class="block text-xs font-semibold text-slate-600 mb-1">厚さ・高さ（cm）</label>
-          <input id="input-height" type="number" min="0.1" max="200" step="0.1" value="2.5" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
-        </div>
-        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
-          <label for="input-weight" class="block text-xs font-semibold text-slate-600 mb-1">重さ（g）</label>
-          <input id="input-weight" type="number" min="1" max="30000" step="10" value="250" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900" />
-        </div>
-      </div>
+      </fieldset>
 
       <!-- Summary bar & Options -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-slate-100">
-        <div class="text-xs text-slate-600">
-          3辺合計：<span id="dim-sum" class="font-bold text-slate-900 text-sm">37.5</span> cm ／
-          重さ：<span id="weight-kg" class="font-bold text-slate-900 text-sm">0.25</span> kg
+      <div class="options-bar">
+        <div class="dim-summary">
+          3辺合計：<strong id="dim-sum">37.5</strong> cm ／
+          重さ：<strong id="weight-kg">0.25</strong> kg
         </div>
-        <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-slate-700">
-          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-            <input id="opt-include-box" type="checkbox" checked class="w-4 h-4 rounded accent-slate-900" />
-            専用資材費込みで比較
+        <div class="toggles-wrap">
+          <label class="toggle-pill" for="opt-include-box">
+            <input id="opt-include-box" type="checkbox" checked class="toggle-input" />
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span>専用資材費込みで比較</span>
           </label>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-            <input id="opt-anon-only" type="checkbox" checked class="w-4 h-4 rounded accent-slate-900" />
-            匿名配送のみ
+          <label class="toggle-pill" for="opt-anon-only">
+            <input id="opt-anon-only" type="checkbox" checked class="toggle-input" />
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span>匿名配送のみ</span>
           </label>
-          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-            <input id="opt-include-eco" type="checkbox" class="w-4 h-4 rounded accent-slate-900" />
-            エコメルカリ便を含む
+          <label class="toggle-pill" for="opt-include-eco">
+            <input id="opt-include-eco" type="checkbox" class="toggle-input" />
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span>エコメルカリ便を含む</span>
+          </label>
+          <label class="toggle-pill" for="opt-save-prefs">
+            <input id="opt-save-prefs" type="checkbox" class="toggle-input" />
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span>入力条件を保存する</span>
           </label>
         </div>
       </div>
     </section>
 
-    <!-- Best Match Highlight -->
-    <section id="best-result-container" aria-live="polite"></section>
+    <!-- Best Match Highlight & Saving Advice -->
+    <section class="best-section" aria-label="最安判定結果">
+      <div id="best-result-container" aria-live="polite" aria-atomic="true"></div>
+      <div id="saving-advice-container" aria-live="polite" hidden></div>
+    </section>
 
     <!-- Ranked List -->
-    <section class="space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-sm font-bold text-slate-900">
-          発送できる配送方法一覧 <span id="match-count" class="text-slate-500 font-normal ml-1"></span>
+    <section class="list-section" aria-label="発送できる配送方法一覧">
+      <div class="section-header-bar">
+        <h2 class="section-heading">
+          発送できる配送方法一覧 <span id="match-count" class="match-count"></span>
         </h2>
-        <button id="copy-result-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
-          最安結果をコピー
-        </button>
+        <button id="copy-result-btn" type="button" class="copy-btn">最安結果をコピー</button>
       </div>
-      <div id="results-list" class="space-y-2.5"></div>
+      <div id="results-list" class="results-list"></div>
+      <div id="show-more-container"></div>
     </section>
 
     <!-- Reference Rate Table Toggle -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-      <button id="toggle-table-btn" type="button" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-slate-50 transition">
+    <section id="rate-table-section" class="accordion-card">
+      <button id="toggle-table-btn" type="button" class="accordion-trigger" aria-expanded="false" aria-controls="rate-table-panel">
         <div>
-          <h2 class="text-sm font-bold text-slate-900">主要3社の匿名配送 料金早見表（2026年12月確認）</h2>
-          <p class="text-xs text-slate-500 mt-0.5">メルカリ・楽天ラクマ・Yahoo!フリマの送料＋専用資材費を一覧で確認</p>
+          <h2 class="accordion-title">主要3社の匿名配送 料金早見表（2026年12月確認）</h2>
+          <p class="accordion-subtitle">メルカリ・楽天ラクマ・Yahoo!フリマの送料＋専用資材費を一覧で確認</p>
         </div>
-        <span id="toggle-table-icon" class="text-slate-400 font-bold text-lg">＋</span>
+        <span id="toggle-table-icon" class="accordion-icon" aria-hidden="true">＋</span>
       </button>
-      <div id="rate-table-panel" class="hidden border-t border-slate-200 p-5 overflow-x-auto">
-        <table class="w-full text-xs text-left border-collapse min-w-[540px]">
+      <div id="rate-table-panel" class="table-panel" hidden>
+        <table class="rate-table">
           <thead>
-            <tr class="border-b border-slate-200 text-slate-500">
-              <th class="py-2 pr-3 font-semibold">サイズ帯・配送方法</th>
-              <th class="py-2 px-3 font-semibold">メルカリ</th>
-              <th class="py-2 px-3 font-semibold">楽天ラクマ</th>
-              <th class="py-2 pl-3 font-semibold">Yahoo!フリマ</th>
+            <tr>
+              <th>サイズ帯・配送方法</th>
+              <th>メルカリ</th>
+              <th>楽天ラクマ</th>
+              <th>Yahoo!フリマ</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 text-slate-800">
+          <tbody>
             <tr>
-              <td class="py-2.5 pr-3 font-medium">ゆうパケットポストmini（封筒20円別）</td>
-              <td class="py-2.5 px-3">160円（実質180円）</td>
-              <td class="py-2.5 px-3 font-semibold text-emerald-700">150円（実質170円）</td>
-              <td class="py-2.5 pl-3">160円（実質180円）</td>
+              <td>ゆうパケットポストmini（封筒20円別）</td>
+              <td>160円（実質180円）</td>
+              <td class="rate-cheapest">150円（実質170円）</td>
+              <td>160円（実質180円）</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-3 font-medium">ゆうパケットポスト（シール5円別）</td>
-              <td class="py-2.5 px-3">215円（実質220円）</td>
-              <td class="py-2.5 px-3 font-semibold text-emerald-700">175円（実質180円）</td>
-              <td class="py-2.5 pl-3">210円（実質215円）</td>
+              <td>ゆうパケットポスト（シール5円別）</td>
+              <td>215円（実質220円）</td>
+              <td class="rate-cheapest">175円（実質180円）</td>
+              <td>210円（実質215円）</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-3 font-medium">ネコポス（A4・厚さ3cm・1kg）</td>
-              <td class="py-2.5 px-3">210円</td>
-              <td class="py-2.5 px-3 font-semibold text-emerald-700">200円</td>
-              <td class="py-2.5 pl-3">210円</td>
+              <td>ネコポス（A4・厚さ3cm・1kg）</td>
+              <td>210円</td>
+              <td class="rate-cheapest">200円</td>
+              <td>210円</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-3 font-medium">ゆうパケット（A4・厚さ3cm・1kg）</td>
-              <td class="py-2.5 px-3">230円</td>
-              <td class="py-2.5 px-3 font-semibold text-emerald-700">200円</td>
-              <td class="py-2.5 pl-3">215円</td>
+              <td>ゆうパケット（A4・厚さ3cm・1kg）</td>
+              <td>230円</td>
+              <td class="rate-cheapest">200円</td>
+              <td>215円</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-3 font-medium">ゆうパケットプラス（専用箱65円別）</td>
-              <td class="py-2.5 px-3">455円（実質520円）</td>
-              <td class="py-2.5 px-3 font-semibold text-emerald-700">380円（実質445円）</td>
-              <td class="py-2.5 pl-3">410円（実質475円）</td>
+              <td>ゆうパケットプラス（専用箱65円別）</td>
+              <td>455円（実質520円）</td>
+              <td class="rate-cheapest">380円（実質445円）</td>
+              <td>410円（実質475円）</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-3 font-medium">宅急便コンパクト（専用BOX70円別）</td>
-              <td class="py-2.5 px-3">450円（実質520円）</td>
-              <td class="py-2.5 px-3 font-semibold text-emerald-700">430円（実質500円）</td>
-              <td class="py-2.5 pl-3">490円（実質560円）</td>
+              <td>宅急便コンパクト（専用BOX70円別）</td>
+              <td>450円（実質520円）</td>
+              <td class="rate-cheapest">430円（実質500円）</td>
+              <td>490円（実質560円）</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-3 font-medium">宅急便 60サイズ（2kgまで）</td>
-              <td class="py-2.5 px-3">750円</td>
-              <td class="py-2.5 px-3 font-semibold text-emerald-700">650円</td>
-              <td class="py-2.5 pl-3">750円</td>
+              <td>宅急便 60サイズ（2kgまで）</td>
+              <td>750円</td>
+              <td class="rate-cheapest">650円</td>
+              <td>750円</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-3 font-medium">宅急便 80サイズ（5kgまで）</td>
-              <td class="py-2.5 px-3">850円</td>
-              <td class="py-2.5 px-3 font-semibold text-emerald-700">750円</td>
-              <td class="py-2.5 pl-3">850円</td>
+              <td>宅急便 80サイズ（5kgまで）</td>
+              <td>850円</td>
+              <td class="rate-cheapest">750円</td>
+              <td>850円</td>
             </tr>
             <tr>
-              <td class="py-2.5 pr-3 font-medium">ゆうパック 60サイズ（25kgまで）</td>
-              <td class="py-2.5 px-3">750円</td>
-              <td class="py-2.5 px-3 font-semibold text-emerald-700">700円</td>
-              <td class="py-2.5 pl-3">750円</td>
+              <td>ゆうパック 60サイズ（25kgまで）</td>
+              <td>750円</td>
+              <td class="rate-cheapest">700円</td>
+              <td>750円</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Packaging & Measuring Essentials (Affiliate / PR) -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3.5">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-sm font-bold text-slate-900">サイズオーバー防止・発送をラクにする定番アイテム</h2>
-        <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-500">PR</span>
+    <!-- Practical FAQ Accordion -->
+    <section id="faq-section" class="card faq-section">
+      <h2 class="section-heading">フリマ発送のよくある質問（FAQ）</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-1">
+            <span>「専用資材費込みで比較」をONにすると何が変わりますか？</span>
+            <span class="accordion-icon" aria-hidden="true">＋</span>
+          </button>
+          <div id="faq-panel-1" class="faq-panel" hidden>
+            <p>ゆうパケットポストmini（封筒20円）、ゆうパケットポスト（シール5円／専用箱65円）、ゆうパケットプラス（専用箱65円）、宅急便コンパクト（専用BOX70円）などの専用資材費を送料に加算した実質総額で最安値を比較します。</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-2">
+            <span>ネコポスとゆうパケットポストはどちらがお得ですか？</span>
+            <span class="accordion-icon" aria-hidden="true">＋</span>
+          </button>
+          <div id="faq-panel-2" class="faq-panel" hidden>
+            <p>重さが1kg超〜2kg以内の場合や郵便ポストから手軽に発送したい場合はゆうパケットポスト（シール5円込み）が有利です。メルカリで1kg以内かつ自前の封筒を使う場合はネコポス（210円）が最安クラスになります。</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-3">
+            <span>厚さ3cmを少し超えた場合、どの配送方法が安いですか？</span>
+            <span class="accordion-icon" aria-hidden="true">＋</span>
+          </button>
+          <div id="faq-panel-3" class="faq-panel" hidden>
+            <p>厚さ4.7cm以内（24.7×19.3cm以内）なら宅急便コンパクト、厚さ7cm以内（24×17cm以内・2kgまで）ならゆうパケットプラスが445円〜520円（専用箱込み）で送れます。60サイズ以上になる前に専用箱系の利用が節約のポイントです。</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-4">
+            <span>エコメルカリ便はどのような条件で利用できますか？</span>
+            <span class="accordion-icon" aria-hidden="true">＋</span>
+          </button>
+          <div id="faq-panel-4" class="faq-panel" hidden>
+            <p>対象エリア内での取引かつ、購入者が購入手続き時に「エコメルカリ便での受取を許可」している場合に選択できます。60〜160サイズ（最大10kg）を一律730円で発送できますが、スマリボックス・PUDO投函時は100サイズまでが上限となります。</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-5">
+            <span>匿名配送にこだわらない場合、さらに安く送れますか？</span>
+            <span class="accordion-icon" aria-hidden="true">＋</span>
+          </button>
+          <div id="faq-panel-5" class="faq-panel" hidden>
+            <p>はい。「匿名配送のみ」トグルをOFFにすると、定形郵便（110円・50g以内）、定形外郵便 規格内（140円〜）、クリックポスト（185円・追跡あり）などの非匿名配送も含めて最安候補を比較できます。</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-6">
+            <span>入力したサイズや条件は保存されますか？</span>
+            <span class="accordion-icon" aria-hidden="true">＋</span>
+          </button>
+          <div id="faq-panel-6" class="faq-panel" hidden>
+            <p>初期設定では保存されません。「入力条件を保存する」トグルをONにした場合のみ、お使いのブラウザ（localStorage）にサイズ・重さ・フィルタ設定を保存します。個人情報は一切保存されず、OFFに戻すと即座に削除されます。</p>
+          </div>
+        </div>
       </div>
-      <p class="text-xs text-slate-500">※以下のリンクにはAmazonアソシエイト・楽天アフィリエイト等の広告（PR）を含みます。</p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50 flex flex-col justify-between gap-3">
+    </section>
+
+    <!-- Packaging & Measuring Essentials (Affiliate / PR) -->
+    <section id="pr-section" class="card pr-section">
+      <div class="pr-header">
+        <h2 class="section-heading">サイズオーバー防止・発送をラクにする定番アイテム</h2>
+        <span class="pr-badge">PR</span>
+      </div>
+      <p class="pr-note">※以下のリンクにはAmazonアソシエイト・楽天アフィリエイト等の広告（PR）を含みます。</p>
+      <div class="pr-grid">
+        <div class="pr-card">
           <div>
-            <div class="text-xs font-bold text-slate-900 leading-snug">発送用厚さ測定定規（ネコポス・ゆうパケット・クリックポスト対応）</div>
-            <p class="text-xs text-slate-600 mt-1.5">穴に通すだけで厚さ1〜3cmを一瞬で判定。サイズ超過による返送や送料アップを防止できます。</p>
+            <div class="pr-title">発送用厚さ測定定規（ネコポス・ゆうパケット・クリックポスト対応）</div>
+            <p class="pr-desc">穴に通すだけで厚さ1〜3cmを一瞬で判定。サイズ超過による返送や送料アップを防止できます。</p>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <a href="https://link.amazon/B08zuRMfp" target="_blank" rel="noopener noreferrer sponsored" class="text-center text-xs font-semibold py-2 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition">Amazonで見る</a>
-            <a href="https://a.r10.to/hPNm5w" target="_blank" rel="noopener noreferrer sponsored" class="text-center text-xs font-semibold py-2 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition">楽天で見る</a>
+          <div class="pr-actions">
+            <a href="https://link.amazon/B08zuRMfp" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-amazon">Amazonで見る</a>
+            <a href="https://a.r10.to/hPNm5w" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-rakuten">楽天で見る</a>
           </div>
         </div>
-        <div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50 flex flex-col justify-between gap-3">
+        <div class="pr-card">
           <div>
-            <div class="text-xs font-bold text-slate-900 leading-snug">ミドリ 厚みを測れる定規</div>
-            <p class="text-xs text-slate-600 mt-1.5">通常の定規としても使えて収納もスリム。本や薄手の衣類の厚みチェックに便利です。</p>
+            <div class="pr-title">ミドリ 厚みを測れる定規</div>
+            <p class="pr-desc">通常の定規としても使えて収納もスリム。本や薄手の衣類の厚みチェックに便利です。</p>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <a href="https://link.amazon/B0ihImoOv" target="_blank" rel="noopener noreferrer sponsored" class="text-center text-xs font-semibold py-2 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition">Amazonで見る</a>
-            <a href="https://a.r10.to/hPJFbg" target="_blank" rel="noopener noreferrer sponsored" class="text-center text-xs font-semibold py-2 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition">楽天で見る</a>
+          <div class="pr-actions">
+            <a href="https://link.amazon/B0ihImoOv" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-amazon">Amazonで見る</a>
+            <a href="https://a.r10.to/hPJFbg" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-rakuten">楽天で見る</a>
           </div>
         </div>
-        <div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50 flex flex-col justify-between gap-3">
+        <div class="pr-card">
           <div>
-            <div class="text-xs font-bold text-slate-900 leading-snug">ドリテック(dretec) デジタルキッチンスケール 3kg</div>
-            <p class="text-xs text-slate-600 mt-1.5">最大3kgまで計量可能。1kg上限のネコポスや2kg上限のゆうパケットポスト・定形外の判定に。</p>
+            <div class="pr-title">ドリテック(dretec) デジタルキッチンスケール 3kg</div>
+            <p class="pr-desc">最大3kgまで計量可能。1kg上限のネコポスや2kg上限のゆうパケットポスト・定形外の判定に。</p>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <a href="https://link.amazon/B0gBZc0SS" target="_blank" rel="noopener noreferrer sponsored" class="text-center text-xs font-semibold py-2 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition">Amazonで見る</a>
-            <a href="https://a.r10.to/h5BbNa" target="_blank" rel="noopener noreferrer sponsored" class="text-center text-xs font-semibold py-2 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition">楽天で見る</a>
+          <div class="pr-actions">
+            <a href="https://link.amazon/B0gBZc0SS" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-amazon">Amazonで見る</a>
+            <a href="https://a.r10.to/h5BbNa" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-rakuten">楽天で見る</a>
           </div>
         </div>
-        <div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50 flex flex-col justify-between gap-3">
+        <div class="pr-card">
           <div>
-            <div class="text-xs font-bold text-slate-900 leading-snug">アート・エム 国産テープ付 透明OPP袋 A4（100枚）</div>
-            <p class="text-xs text-slate-600 mt-1.5">水濡れ対策の定番。テープ付きで梱包が手早く、本・衣類・雑貨の見た目をきれいに保てます。</p>
+            <div class="pr-title">アート・エム 国産テープ付 透明OPP袋 A4（100枚）</div>
+            <p class="pr-desc">水濡れ対策の定番。テープ付きで梱包が手早く、本・衣類・雑貨の見た目をきれいに保てます。</p>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <a href="https://link.amazon/B0hsQRxtc" target="_blank" rel="noopener noreferrer sponsored" class="text-center text-xs font-semibold py-2 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition">Amazonで見る</a>
-            <a href="https://a.r10.to/h5a0TH" target="_blank" rel="noopener noreferrer sponsored" class="text-center text-xs font-semibold py-2 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition">楽天で見る</a>
+          <div class="pr-actions">
+            <a href="https://link.amazon/B0hsQRxtc" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-amazon">Amazonで見る</a>
+            <a href="https://a.r10.to/h5a0TH" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-rakuten">楽天で見る</a>
           </div>
         </div>
-        <div class="rounded-xl border border-slate-200 p-3.5 bg-slate-50 flex flex-col justify-between gap-3">
+        <div class="pr-card">
           <div>
-            <div class="text-xs font-bold text-slate-900 leading-snug">KAMMAK 宅配ビニール袋 A4サイズ（100枚入り）</div>
-            <p class="text-xs text-slate-600 mt-1.5">幅250×深さ325＋フタ50mm。中身が透けにくく防水性も高いので、そのまま外装袋として発送できます。</p>
+            <div class="pr-title">KAMMAK 宅配ビニール袋 A4サイズ（100枚入り）</div>
+            <p class="pr-desc">幅250×深さ325＋フタ50mm。中身が透けにくく防水性も高いので、そのまま外装袋として発送できます。</p>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <a href="https://link.amazon/B0icImm92" target="_blank" rel="noopener noreferrer sponsored" class="text-center text-xs font-semibold py-2 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white transition">Amazonで見る</a>
-            <a href="https://a.r10.to/hY0LQs" target="_blank" rel="noopener noreferrer sponsored" class="text-center text-xs font-semibold py-2 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition">楽天で見る</a>
+          <div class="pr-actions">
+            <a href="https://link.amazon/B0icImm92" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-amazon">Amazonで見る</a>
+            <a href="https://a.r10.to/hY0LQs" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-rakuten">楽天で見る</a>
           </div>
         </div>
       </div>
@@ -279,408 +446,35 @@
   </main>
 
   <!-- Footer & Sources -->
-  <footer class="bg-white border-t border-slate-200 mt-8">
-    <div class="max-w-4xl mx-auto px-4 py-6 space-y-3 text-xs text-slate-500">
-      <div class="flex flex-wrap gap-x-4 gap-y-1.5">
-        <span class="font-semibold text-slate-700">公式料金出典：</span>
-        <a href="https://jp-news.mercari.com/contents/1882" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-800">メルカリ送料一覧</a>
-        <a href="https://help.jp.mercari.com/guide/articles/177/" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-800">ゆうゆうメルカリ便（ゆうパック）</a>
-        <a href="https://help.jp.mercari.com/guide/articles/1487/" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-800">エコメルカリ便</a>
-        <a href="https://faq.fril.jp/hc/ja/articles/39120692440589-%E3%81%8B%E3%82%93%E3%81%9F%E3%82%93%E3%83%A9%E3%82%AF%E3%83%9E%E3%83%91%E3%83%83%E3%82%AF-%E6%97%A5%E6%9C%AC%E9%83%B5%E4%BE%BF-%E3%81%AE%E3%81%94%E5%88%A9%E7%94%A8%E6%96%B9%E6%B3%95" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-800">かんたんラクマパック（日本郵便）</a>
-        <a href="https://faq.fril.jp/hc/ja/articles/39120722011405-%E3%81%8B%E3%82%93%E3%81%9F%E3%82%93%E3%83%A9%E3%82%AF%E3%83%9E%E3%83%91%E3%83%83%E3%82%AF-%E3%83%A4%E3%83%9E%E3%83%88%E9%81%8B%E8%BC%B8-%E3%81%AE%E3%81%94%E5%88%A9%E7%94%A8%E6%96%B9%E6%B3%95" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-800">かんたんラクマパック（ヤマト）</a>
-        <a href="https://paypayfleamarket.yahoo.co.jp/contents/shipping" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-800">Yahoo!フリマ配送ガイド</a>
-        <a href="https://auctions.yahoo.co.jp/guide/deliver/" target="_blank" rel="noopener noreferrer" class="underline hover:text-slate-800">おてがる配送公式</a>
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-sources">
+        <span class="footer-sources-label">公式料金出典：</span>
+        <a href="https://jp-news.mercari.com/contents/1882" target="_blank" rel="noopener noreferrer" class="footer-link">メルカリ送料一覧</a>
+        <a href="https://help.jp.mercari.com/guide/articles/177/" target="_blank" rel="noopener noreferrer" class="footer-link">ゆうゆうメルカリ便（ゆうパック）</a>
+        <a href="https://help.jp.mercari.com/guide/articles/1487/" target="_blank" rel="noopener noreferrer" class="footer-link">エコメルカリ便</a>
+        <a href="https://faq.fril.jp/hc/ja/articles/39120692440589-%E3%81%8B%E3%82%93%E3%81%9F%E3%82%93%E3%83%A9%E3%82%AF%E3%83%9E%E3%83%91%E3%83%83%E3%82%AF-%E6%97%A5%E6%9C%AC%E9%83%B5%E4%BE%BF-%E3%81%AE%E3%81%94%E5%88%A9%E7%94%A8%E6%96%B9%E6%B3%95" target="_blank" rel="noopener noreferrer" class="footer-link">かんたんラクマパック（日本郵便）</a>
+        <a href="https://faq.fril.jp/hc/ja/articles/39120722011405-%E3%81%8B%E3%82%93%E3%81%9F%E3%82%93%E3%83%A9%E3%82%AF%E3%83%9E%E3%83%91%E3%83%83%E3%82%AF-%E3%83%A4%E3%83%9E%E3%83%88%E9%81%8B%E8%BC%B8-%E3%81%AE%E3%81%94%E5%88%A9%E7%94%A8%E6%96%B9%E6%B3%95" target="_blank" rel="noopener noreferrer" class="footer-link">かんたんラクマパック（ヤマト）</a>
+        <a href="https://paypayfleamarket.yahoo.co.jp/contents/shipping" target="_blank" rel="noopener noreferrer" class="footer-link">Yahoo!フリマ配送ガイド</a>
+        <a href="https://auctions.yahoo.co.jp/guide/deliver/" target="_blank" rel="noopener noreferrer" class="footer-link">おてがる配送公式</a>
       </div>
-      <p>
+      <p class="footer-disclaimer">
         ※本ツールの計算結果は2026年12月3日時点の各社公式ガイドに基づく概算シミュレーションです。梱包後の膨らみや地域・キャンペーン・料金改定により実際の送料と異なる場合があります。発送前に必ず各フリマアプリ・配送会社の最新公式情報をご確認ください。
       </p>
-      <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-400">
+      <div class="footer-tools">
+        <span class="footer-sources-label">Minato Works ツール：</span>
+        <a href="#top" class="footer-link">フリマ送料 最安シミュレーター</a>
+      </div>
+      <div class="footer-meta">
         <span>運営：Minato Works（ミナト）｜※本ページの一部リンクはプロモーション（PR）を含みます。</span>
-        <span>お問い合わせ：<a href="mailto:minato.works.lab@gmail.com" class="underline hover:text-slate-600">minato.works.lab@gmail.com</a></span>
+        <span>お問い合わせ：<a href="mailto:minato.works.lab@gmail.com" class="footer-link">minato.works.lab@gmail.com</a></span>
       </div>
     </div>
   </footer>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+  <div id="toast" class="toast" role="status" aria-live="polite">
     クリップボードにコピーしました
   </div>
-
-  <script>
-    const PLATFORMS = {
-      mercari: { name: 'メルカリ', badgeClass: 'platform-mercari' },
-      rakuma: { name: '楽天ラクマ', badgeClass: 'platform-rakuma' },
-      yahoo: { name: 'Yahoo!フリマ', badgeClass: 'platform-yahoo' },
-      common: { name: '各社共通', badgeClass: 'platform-common' }
-    };
-
-    const PRESETS = {
-      card:  { l: 15, w: 10, h: 0.8, g: 30 },
-      book:  { l: 18, w: 12, h: 2.0, g: 200 },
-      shirt: { l: 30, w: 22, h: 2.8, g: 250 },
-      cosme: { l: 20, w: 15, h: 6.0, g: 450 },
-      shoes: { l: 33, w: 22, h: 14.0, g: 1200 },
-      large: { l: 45, w: 35, h: 30.0, g: 4500 }
-    };
-
-    // Verified official rates (2026-12-03)
-    // fitRule: maxL, maxW, maxH (sorted desc dimensions), maxSum, maxWeight (g)
-    const METHODS = [
-      // --- Mercari ---
-      { id: 'm_post_mini', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパケットポストmini', fee: 160, boxFee: 20, boxNote: '専用封筒20円', anon: true, track: true, maxL: 21.1, maxW: 16.8, maxH: 3.0, maxSum: 40.9, maxWeight: 2000, place: '郵便ポスト投函', note: '内寸21.1×16.8cm・ポスト投函可（目安厚さ3cm）' },
-      { id: 'm_nekopos', platform: 'mercari', carrier: 'らくらくメルカリ便', name: 'ネコポス', fee: 210, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 1000, place: 'ヤマト営業所・セブン・ファミマ等', note: '3辺合計60cm・長辺34cm・厚さ3cm・1kg以内' },
-      { id: 'm_post_seal', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパケットポスト（シール）', fee: 215, boxFee: 5, boxNote: '専用シール5円', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 2000, place: '郵便ポスト投函', note: '3辺60cm・長辺34cm・ポスト投函可・2kg以内' },
-      { id: 'm_yupacket', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパケット', fee: 230, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 1000, place: '郵便局・ローソン等', note: '3辺合計60cm・長辺34cm・厚さ3cm・1kg以内' },
-      { id: 'm_post_box', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパケットポスト（専用箱）', fee: 215, boxFee: 65, boxNote: '専用箱65円', anon: true, track: true, maxL: 32.7, maxW: 22.8, maxH: 3.0, maxSum: 58.5, maxWeight: 2000, place: '郵便ポスト投函', note: '専用箱32.7×22.8×3cm・2kg以内' },
-      { id: 'm_compact', platform: 'mercari', carrier: 'らくらくメルカリ便', name: '宅急便コンパクト（専用BOX）', fee: 450, boxFee: 70, boxNote: '専用BOX70円', anon: true, track: true, maxL: 24.7, maxW: 19.3, maxH: 4.7, maxSum: 48.7, maxWeight: 999999, place: 'ヤマト営業所・セブン・ファミマ等', note: '内寸24.7×19.3×4.7cm・重さ制限なし' },
-      { id: 'm_compact_thin', platform: 'mercari', carrier: 'らくらくメルカリ便', name: '宅急便コンパクト（薄型BOX）', fee: 450, boxFee: 70, boxNote: '薄型BOX70円', anon: true, track: true, maxL: 33.2, maxW: 24.0, maxH: 1.5, maxSum: 58.7, maxWeight: 999999, place: 'ヤマト営業所・セブン・ファミマ等', note: '内寸33.2×24cm（書類・薄物向け）・重さ制限なし' },
-      { id: 'm_yuplus', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパケットプラス', fee: 455, boxFee: 65, boxNote: '専用箱65円', anon: true, track: true, maxL: 24.0, maxW: 17.0, maxH: 7.0, maxSum: 48.0, maxWeight: 2000, place: '郵便局・ローソン等', note: '専用箱24×17×7cm・2kg以内' },
-      { id: 'm_eco', platform: 'mercari', carrier: 'エコメルカリ便', name: 'エコメルカリ便（60〜160サイズ）', fee: 730, boxFee: 0, boxNote: '資材自由', anon: true, track: true, isEco: true, maxL: 160, maxW: 160, maxH: 160, maxSum: 160, maxWeight: 10000, place: 'スマリボックス・PUDO等', note: '対象エリアかつ購入者の置き配同意時のみ（スマリ/PUDOは100サイズまで）' },
-      { id: 'm_tak60', platform: 'mercari', carrier: 'らくらくメルカリ便', name: '宅急便 60サイズ', fee: 750, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 60, maxW: 60, maxH: 60, maxSum: 60, maxWeight: 2000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計60cm・2kg以内' },
-      { id: 'm_yup60', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパック 60サイズ', fee: 750, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 60, maxW: 60, maxH: 60, maxSum: 60, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計60cm・25kg以内（重い荷物に有利）' },
-      { id: 'm_tak80', platform: 'mercari', carrier: 'らくらくメルカリ便', name: '宅急便 80サイズ', fee: 850, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 80, maxW: 80, maxH: 80, maxSum: 80, maxWeight: 5000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計80cm・5kg以内' },
-      { id: 'm_yup80', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパック 80サイズ', fee: 870, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 80, maxW: 80, maxH: 80, maxSum: 80, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計80cm・25kg以内' },
-      { id: 'm_tak100', platform: 'mercari', carrier: 'らくらくメルカリ便', name: '宅急便 100サイズ', fee: 1050, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 100, maxW: 100, maxH: 100, maxSum: 100, maxWeight: 10000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計100cm・10kg以内' },
-      { id: 'm_yup100', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパック 100サイズ', fee: 1070, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 100, maxW: 100, maxH: 100, maxSum: 100, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計100cm・25kg以内' },
-      { id: 'm_tak120', platform: 'mercari', carrier: 'らくらくメルカリ便', name: '宅急便 120サイズ', fee: 1200, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 120, maxW: 120, maxH: 120, maxSum: 120, maxWeight: 15000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計120cm・15kg以内' },
-      { id: 'm_yup120', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパック 120サイズ', fee: 1200, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 120, maxW: 120, maxH: 120, maxSum: 120, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計120cm・25kg以内' },
-      { id: 'm_tak140', platform: 'mercari', carrier: 'らくらくメルカリ便', name: '宅急便 140サイズ', fee: 1450, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 140, maxW: 140, maxH: 140, maxSum: 140, maxWeight: 20000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計140cm・20kg以内' },
-      { id: 'm_yup140', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパック 140サイズ', fee: 1450, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 140, maxW: 140, maxH: 140, maxSum: 140, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計140cm・25kg以内' },
-      { id: 'm_tak160', platform: 'mercari', carrier: 'らくらくメルカリ便', name: '宅急便 160サイズ', fee: 1700, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 160, maxW: 160, maxH: 160, maxSum: 160, maxWeight: 25000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計160cm・25kg以内' },
-      { id: 'm_yup160', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパック 160サイズ', fee: 1700, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 160, maxW: 160, maxH: 160, maxSum: 160, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計160cm・25kg以内' },
-      { id: 'm_yup170', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパック 170サイズ', fee: 1900, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 170, maxW: 170, maxH: 170, maxSum: 170, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計170cm・25kg以内' },
-      { id: 'm_tak180', platform: 'mercari', carrier: 'らくらくメルカリ便', name: '宅急便 180サイズ', fee: 2100, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 180, maxW: 180, maxH: 180, maxSum: 180, maxWeight: 30000, place: 'ヤマト営業所・集荷', note: '3辺合計180cm・30kg以内' },
-      { id: 'm_tak200', platform: 'mercari', carrier: 'らくらくメルカリ便', name: '宅急便 200サイズ', fee: 2500, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 200, maxW: 200, maxH: 200, maxSum: 200, maxWeight: 30000, place: 'ヤマト営業所・集荷', note: '3辺合計200cm・30kg以内' },
-
-      // --- Rakuten Rakuma ---
-      { id: 'r_post_mini', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパケットポストmini', fee: 150, boxFee: 20, boxNote: '専用封筒20円', anon: true, track: true, maxL: 21.1, maxW: 16.8, maxH: 3.0, maxSum: 40.9, maxWeight: 2000, place: '郵便ポスト投函', note: '内寸21.1×16.8cm・2kg以内' },
-      { id: 'r_post_seal', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパケットポスト（シール）', fee: 175, boxFee: 5, boxNote: '専用シール5円', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 2000, place: '郵便ポスト投函', note: '3辺60cm・長辺34cm・ポスト投函可・2kg以内' },
-      { id: 'r_nekopos', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: 'ネコポス', fee: 200, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 1000, place: 'ヤマト営業所・セブン・ファミマ等', note: '3辺合計60cm・長辺34cm・厚さ3cm・1kg以内' },
-      { id: 'r_yupacket', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパケット', fee: 200, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 1000, place: '郵便局・ローソン等', note: '3辺合計60cm・長辺34cm・厚さ3cm・1kg以内' },
-      { id: 'r_post_box', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパケットポスト（専用箱）', fee: 175, boxFee: 65, boxNote: '専用箱65円', anon: true, track: true, maxL: 32.7, maxW: 22.8, maxH: 3.0, maxSum: 58.5, maxWeight: 2000, place: '郵便ポスト投函', note: '専用箱32.7×22.8×3cm・2kg以内' },
-      { id: 'r_yuplus', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパケットプラス', fee: 380, boxFee: 65, boxNote: '専用箱65円', anon: true, track: true, maxL: 24.0, maxW: 17.0, maxH: 7.0, maxSum: 48.0, maxWeight: 2000, place: '郵便局・ローソン等', note: '専用箱24×17×7cm・2kg以内' },
-      { id: 'r_compact', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: '宅急便コンパクト（専用BOX）', fee: 430, boxFee: 70, boxNote: '専用BOX70円', anon: true, track: true, maxL: 25.0, maxW: 20.0, maxH: 5.0, maxSum: 50.0, maxWeight: 999999, place: 'ヤマト営業所・コンビニ等', note: '専用BOX25×20×5cm・重さ制限なし' },
-      { id: 'r_compact_thin', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: '宅急便コンパクト（薄型BOX）', fee: 430, boxFee: 70, boxNote: '薄型BOX70円', anon: true, track: true, maxL: 34.0, maxW: 24.8, maxH: 1.5, maxSum: 60.3, maxWeight: 999999, place: 'ヤマト営業所・コンビニ等', note: '薄型BOX34×24.8cm（薄物向け）・重さ制限なし' },
-      { id: 'r_tak60', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: '宅急便 60サイズ', fee: 650, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 60, maxW: 60, maxH: 60, maxSum: 60, maxWeight: 2000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計60cm・2kg以内' },
-      { id: 'r_yup60', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパック 60サイズ', fee: 700, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 60, maxW: 60, maxH: 60, maxSum: 60, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計60cm・25kg以内' },
-      { id: 'r_tak80', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: '宅急便 80サイズ', fee: 750, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 80, maxW: 80, maxH: 80, maxSum: 80, maxWeight: 5000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計80cm・5kg以内' },
-      { id: 'r_yup80', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパック 80サイズ', fee: 800, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 80, maxW: 80, maxH: 80, maxSum: 80, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計80cm・25kg以内' },
-      { id: 'r_tak100', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: '宅急便 100サイズ', fee: 1050, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 100, maxW: 100, maxH: 100, maxSum: 100, maxWeight: 10000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計100cm・10kg以内' },
-      { id: 'r_yup100', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパック 100サイズ', fee: 1150, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 100, maxW: 100, maxH: 100, maxSum: 100, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計100cm・25kg以内' },
-      { id: 'r_tak120', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: '宅急便 120サイズ', fee: 1200, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 120, maxW: 120, maxH: 120, maxSum: 120, maxWeight: 15000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計120cm・15kg以内' },
-      { id: 'r_yup120', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパック 120サイズ', fee: 1350, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 120, maxW: 120, maxH: 120, maxSum: 120, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計120cm・25kg以内' },
-      { id: 'r_tak140', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: '宅急便 140サイズ', fee: 1400, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 140, maxW: 140, maxH: 140, maxSum: 140, maxWeight: 20000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計140cm・20kg以内' },
-      { id: 'r_tak160', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: '宅急便 160サイズ', fee: 1500, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 160, maxW: 160, maxH: 160, maxSum: 160, maxWeight: 25000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計160cm・25kg以内' },
-      { id: 'r_yup170', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパック 140〜170サイズ', fee: 1500, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 170, maxW: 170, maxH: 170, maxSum: 170, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計170cm・25kg以内（140〜170一律1,500円）' },
-      { id: 'r_tak180', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: '宅急便 180サイズ', fee: 2800, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 170, maxW: 170, maxH: 170, maxSum: 180, maxWeight: 30000, place: 'ヤマト営業所のみ', note: '3辺合計180cm・30kg以内' },
-      { id: 'r_tak200', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: '宅急便 200サイズ', fee: 3350, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 170, maxW: 170, maxH: 170, maxSum: 200, maxWeight: 30000, place: 'ヤマト営業所のみ', note: '3辺合計200cm・30kg以内' },
-
-      // --- Yahoo! Flea Market (Seller pays) ---
-      { id: 'y_post_mini', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパケットポストmini', fee: 160, boxFee: 20, boxNote: '専用封筒20円', anon: true, track: true, maxL: 21.1, maxW: 16.8, maxH: 3.0, maxSum: 40.9, maxWeight: 2000, place: '郵便ポスト投函', note: '内寸21.1×16.8cm・2kg以内' },
-      { id: 'y_nekopos', platform: 'yahoo', carrier: 'おてがる配送(ヤマト)', name: 'ネコポス', fee: 210, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 1000, place: 'ヤマト営業所・セブン・ファミマ等', note: '3辺合計60cm・長辺34cm・厚さ3cm・1kg以内' },
-      { id: 'y_post_seal', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパケットポスト（シール）', fee: 210, boxFee: 5, boxNote: '専用シール5円', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 2000, place: '郵便ポスト投函', note: '3辺60cm・長辺34cm・ポスト投函可・2kg以内' },
-      { id: 'y_yupacket', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパケット', fee: 215, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 1000, place: '郵便局・ローソン等', note: '3辺合計60cm・長辺34cm・厚さ3cm・1kg以内' },
-      { id: 'y_post_box', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパケットポスト（専用箱）', fee: 210, boxFee: 65, boxNote: '専用箱65円', anon: true, track: true, maxL: 32.7, maxW: 22.8, maxH: 3.0, maxSum: 58.5, maxWeight: 2000, place: '郵便ポスト投函', note: '専用箱32.7×22.8×3cm・2kg以内' },
-      { id: 'y_yuplus', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパケットプラス', fee: 410, boxFee: 65, boxNote: '専用箱65円', anon: true, track: true, maxL: 24.0, maxW: 17.0, maxH: 7.0, maxSum: 48.0, maxWeight: 2000, place: '郵便局・ローソン等', note: '専用箱24×17×7cm・2kg以内' },
-      { id: 'y_compact', platform: 'yahoo', carrier: 'おてがる配送(ヤマト)', name: '宅急便コンパクト（EAZY・専用BOX）', fee: 490, boxFee: 70, boxNote: '専用BOX70円', anon: true, track: true, maxL: 25.0, maxW: 20.0, maxH: 5.0, maxSum: 50.0, maxWeight: 999999, place: 'ヤマト営業所・コンビニ等', note: '専用BOX25×20×5cm・重さ制限なし' },
-      { id: 'y_compact_thin', platform: 'yahoo', carrier: 'おてがる配送(ヤマト)', name: '宅急便コンパクト（EAZY・薄型BOX）', fee: 490, boxFee: 70, boxNote: '薄型BOX70円', anon: true, track: true, maxL: 34.0, maxW: 24.8, maxH: 1.5, maxSum: 60.3, maxWeight: 999999, place: 'ヤマト営業所・コンビニ等', note: '薄型BOX34×24.8cm・重さ制限なし' },
-      { id: 'y_tak60', platform: 'yahoo', carrier: 'おてがる配送(ヤマト)', name: '宅急便(EAZY) 60サイズ', fee: 750, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 60, maxW: 60, maxH: 60, maxSum: 60, maxWeight: 2000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計60cm・2kg以内' },
-      { id: 'y_yup60', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパック 60サイズ', fee: 750, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 60, maxW: 60, maxH: 60, maxSum: 60, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計60cm・25kg以内' },
-      { id: 'y_tak80', platform: 'yahoo', carrier: 'おてがる配送(ヤマト)', name: '宅急便(EAZY) 80サイズ', fee: 850, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 80, maxW: 80, maxH: 80, maxSum: 80, maxWeight: 5000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計80cm・5kg以内' },
-      { id: 'y_yup80', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパック 80サイズ', fee: 850, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 80, maxW: 80, maxH: 80, maxSum: 80, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計80cm・25kg以内' },
-      { id: 'y_tak100', platform: 'yahoo', carrier: 'おてがる配送(ヤマト)', name: '宅急便(EAZY) 100サイズ', fee: 1050, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 100, maxW: 100, maxH: 100, maxSum: 100, maxWeight: 10000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計100cm・10kg以内' },
-      { id: 'y_yup100', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパック 100サイズ', fee: 1050, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 100, maxW: 100, maxH: 100, maxSum: 100, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計100cm・25kg以内' },
-      { id: 'y_tak120', platform: 'yahoo', carrier: 'おてがる配送(ヤマト)', name: '宅急便(EAZY) 120サイズ', fee: 1200, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 120, maxW: 120, maxH: 120, maxSum: 120, maxWeight: 15000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計120cm・15kg以内' },
-      { id: 'y_yup120', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパック 120サイズ', fee: 1200, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 120, maxW: 120, maxH: 120, maxSum: 120, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計120cm・25kg以内' },
-      { id: 'y_tak140', platform: 'yahoo', carrier: 'おてがる配送(ヤマト)', name: '宅急便(EAZY) 140サイズ', fee: 1400, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 140, maxW: 140, maxH: 140, maxSum: 140, maxWeight: 20000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計140cm・20kg以内' },
-      { id: 'y_yup140', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパック 140サイズ', fee: 1400, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 140, maxW: 140, maxH: 140, maxSum: 140, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計140cm・25kg以内' },
-      { id: 'y_tak160', platform: 'yahoo', carrier: 'おてがる配送(ヤマト)', name: '宅急便(EAZY) 160サイズ', fee: 1700, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 160, maxW: 160, maxH: 160, maxSum: 160, maxWeight: 25000, place: 'ヤマト営業所・コンビニ等', note: '3辺合計160cm・25kg以内' },
-      { id: 'y_yup160', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパック 160サイズ', fee: 1700, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 160, maxW: 160, maxH: 160, maxSum: 160, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計160cm・25kg以内' },
-      { id: 'y_yup170', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパック 170サイズ', fee: 1900, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 170, maxW: 170, maxH: 170, maxSum: 170, maxWeight: 25000, place: '郵便局・ローソン等', note: '3辺合計170cm・25kg以内' },
-      { id: 'y_tak180', platform: 'yahoo', carrier: 'おてがる配送(ヤマト)', name: '宅急便(EAZY) 180サイズ', fee: 2100, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 180, maxW: 180, maxH: 180, maxSum: 180, maxWeight: 30000, place: 'ヤマト営業所・集荷', note: '3辺合計180cm・30kg以内' },
-      { id: 'y_tak200', platform: 'yahoo', carrier: 'おてがる配送(ヤマト)', name: '宅急便(EAZY) 200サイズ', fee: 2500, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 200, maxW: 200, maxH: 200, maxSum: 200, maxWeight: 30000, place: 'ヤマト営業所・集荷', note: '3辺合計200cm・30kg以内' },
-
-      // --- Common Non-Anonymous Options ---
-      { id: 'c_teikei', platform: 'common', carrier: '日本郵便', name: '定形郵便（50g以内）', fee: 110, boxFee: 0, boxNote: '封筒自由', anon: false, track: false, maxL: 23.5, maxW: 12.0, maxH: 1.0, maxSum: 36.5, maxWeight: 50, place: '郵便ポスト・郵便局', note: '23.5×12×1cm・50g以内（追跡・匿名なし）' },
-      { id: 'c_teikeigai_50', platform: 'common', carrier: '日本郵便', name: '定形外郵便 規格内（50g以内）', fee: 140, boxFee: 0, boxNote: '資材自由', anon: false, track: false, maxL: 34.0, maxW: 25.0, maxH: 3.0, maxSum: 62.0, maxWeight: 50, place: '郵便ポスト・郵便局', note: '34×25×3cm・50g以内（追跡・匿名なし）' },
-      { id: 'c_teikeigai_100', platform: 'common', carrier: '日本郵便', name: '定形外郵便 規格内（100g以内）', fee: 180, boxFee: 0, boxNote: '資材自由', anon: false, track: false, maxL: 34.0, maxW: 25.0, maxH: 3.0, maxSum: 62.0, maxWeight: 100, place: '郵便ポスト・郵便局', note: '34×25×3cm・100g以内（追跡・匿名なし）' },
-      { id: 'c_clickpost', platform: 'common', carrier: '日本郵便', name: 'クリックポスト', fee: 185, boxFee: 0, boxNote: '宛名印刷要', anon: false, track: true, maxL: 34.0, maxW: 25.0, maxH: 3.0, maxSum: 62.0, maxWeight: 1000, place: '郵便ポスト・郵便局', note: '34×25×3cm・1kg以内（追跡あり・非匿名）' },
-      { id: 'c_smartletter', platform: 'common', carrier: '日本郵便', name: 'スマートレター', fee: 210, boxFee: 0, boxNote: '専用封筒込', anon: false, track: false, maxL: 25.0, maxW: 17.0, maxH: 2.0, maxSum: 44.0, maxWeight: 1000, place: '郵便ポスト・郵便局', note: 'A5専用封筒・厚さ2cm・1kg以内（追跡なし）' },
-      { id: 'c_koneko', platform: 'common', carrier: 'ヤマト運輸', name: 'こねこ便420', fee: 420, boxFee: 0, boxNote: '専用封筒込', anon: false, track: true, maxL: 34.0, maxW: 24.8, maxH: 3.0, maxSum: 61.8, maxWeight: 999999, place: 'ヤマト営業所・集荷', note: 'A4専用封筒・厚さ3cm・重さ制限なし（追跡あり）' },
-      { id: 'c_letterpack_l', platform: 'common', carrier: '日本郵便', name: 'レターパックライト', fee: 430, boxFee: 0, boxNote: '専用封筒込', anon: false, track: true, maxL: 34.0, maxW: 24.8, maxH: 3.0, maxSum: 61.8, maxWeight: 4000, place: '郵便ポスト・郵便局', note: '34×24.8×3cm・4kg以内（追跡あり・非匿名）' },
-      { id: 'c_letterpack_p', platform: 'common', carrier: '日本郵便', name: 'レターパックプラス', fee: 600, boxFee: 0, boxNote: '専用封筒込', anon: false, track: true, maxL: 34.0, maxW: 24.8, maxH: 15.0, maxSum: 73.8, maxWeight: 4000, place: '郵便ポスト・郵便局', note: '34×24.8cm・厚さ制限なし(封が閉まる範囲)・4kg以内' }
-    ];
-
-    const state = {
-      platform: 'all',
-      length: 20,
-      width: 15,
-      height: 2.5,
-      weight: 250,
-      includeBox: true,
-      anonOnly: true,
-      includeEco: false,
-      lastBest: null
-    };
-
-    const elLength = document.getElementById('input-length');
-    const elWidth = document.getElementById('input-width');
-    const elHeight = document.getElementById('input-height');
-    const elWeight = document.getElementById('input-weight');
-    const elDimSum = document.getElementById('dim-sum');
-    const elWeightKg = document.getElementById('weight-kg');
-    const elIncludeBox = document.getElementById('opt-include-box');
-    const elAnonOnly = document.getElementById('opt-anon-only');
-    const elIncludeEco = document.getElementById('opt-include-eco');
-    const elBest = document.getElementById('best-result-container');
-    const elList = document.getElementById('results-list');
-    const elCount = document.getElementById('match-count');
-    const elCopyBtn = document.getElementById('copy-result-btn');
-    const elToast = document.getElementById('toast');
-    const elToggleTableBtn = document.getElementById('toggle-table-btn');
-    const elRateTablePanel = document.getElementById('rate-table-panel');
-    const elToggleTableIcon = document.getElementById('toggle-table-icon');
-
-    function fitsMethod(m, l, w, h, weight) {
-      const dims = [l, w, h].sort((a, b) => b - a);
-      const sum = dims[0] + dims[1] + dims[2];
-      return (
-        dims[0] <= m.maxL + 1e-6 &&
-        dims[1] <= m.maxW + 1e-6 &&
-        dims[2] <= m.maxH + 1e-6 &&
-        sum <= m.maxSum + 1e-6 &&
-        weight <= m.maxWeight
-      );
-    }
-
-    function getEffectiveCost(m) {
-      return state.includeBox ? m.fee + m.boxFee : m.fee;
-    }
-
-    function formatYen(n) {
-      return n.toLocaleString('ja-JP') + '円';
-    }
-
-    function render() {
-      const l = Math.max(0, parseFloat(state.length) || 0);
-      const w = Math.max(0, parseFloat(state.width) || 0);
-      const h = Math.max(0, parseFloat(state.height) || 0);
-      const g = Math.max(0, parseFloat(state.weight) || 0);
-
-      const sum = l + w + h;
-      elDimSum.textContent = sum.toFixed(1).replace(/\.0$/, '');
-      elWeightKg.textContent = (g / 1000).toFixed(2).replace(/\.?0+$/, '') || '0';
-
-      if (l <= 0 || w <= 0 || h <= 0 || g <= 0) {
-        state.lastBest = null;
-        elBest.innerHTML = `
-          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 text-sm text-amber-800">
-            縦・横・厚さ・重さに 0 より大きい数値を入力してください。
-          </div>`;
-        elList.innerHTML = '';
-        elCount.textContent = '(0件)';
-        return;
-      }
-
-      const matched = METHODS.filter((m) => {
-        if (state.platform !== 'all' && m.platform !== state.platform && m.platform !== 'common') {
-          return false;
-        }
-        if (state.anonOnly && !m.anon) return false;
-        if (!state.includeEco && m.isEco) return false;
-        return fitsMethod(m, l, w, h, g);
-      }).map((m) => ({
-        ...m,
-        totalCost: getEffectiveCost(m)
-      }));
-
-      matched.sort((a, b) => a.totalCost - b.totalCost || a.fee - b.fee);
-
-      elCount.textContent = `(${matched.length}件ヒット)`;
-
-      if (matched.length === 0) {
-        state.lastBest = null;
-        elBest.innerHTML = `
-          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-5 space-y-1.5">
-            <div class="text-sm font-bold text-rose-900">条件に合う配送方法が見つかりませんでした</div>
-            <p class="text-xs text-rose-700">3辺合計200cmまたは重量30kgを超えている場合、メルカリの「梱包・発送たのメル便」やYahoo!フリマの「おまかせ配送」（〜450サイズ）をご検討ください。</p>
-          </div>`;
-        elList.innerHTML = '';
-        return;
-      }
-
-      const best = matched[0];
-      state.lastBest = best;
-      const pInfo = PLATFORMS[best.platform];
-      const breakdown = best.boxFee > 0
-        ? `送料 ${formatYen(best.fee)} ＋ ${best.boxNote}`
-        : `送料のみ（${best.boxNote}）`;
-
-      elBest.innerHTML = `
-        <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <div class="flex items-center gap-2">
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 text-xs font-extrabold">最安おすすめ</span>
-              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${pInfo.badgeClass}">${pInfo.name}</span>
-              ${best.anon ? '<span class="px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 text-[11px]">匿名配送</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-[11px]">非匿名</span>'}
-            </div>
-            <span class="text-xs text-slate-300">${best.carrier}</span>
-          </div>
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div>
-              <div class="text-xl sm:text-2xl font-extrabold tracking-tight">${best.name}</div>
-              <div class="text-xs text-slate-300 mt-1">${best.note}</div>
-              <div class="text-xs text-slate-400 mt-1">発送場所：${best.place}</div>
-            </div>
-            <div class="sm:text-right shrink-0">
-              <div class="text-xs text-slate-400">${state.includeBox ? '資材費込み実質' : '送料のみ'}</div>
-              <div class="text-3xl font-extrabold text-emerald-400">${formatYen(best.totalCost)}</div>
-              <div class="text-xs text-slate-300 mt-0.5">${breakdown}</div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      // Show top 12 to keep list crisp, with difference from cheapest
-      const displayList = matched.slice(0, 15);
-      elList.innerHTML = displayList.map((m, idx) => {
-        const pf = PLATFORMS[m.platform];
-        const diff = m.totalCost - best.totalCost;
-        const diffBadge = idx === 0
-          ? '<span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">最安</span>'
-          : `<span class="text-[11px] font-medium text-slate-500">+${formatYen(diff)}</span>`;
-        const boxText = m.boxFee > 0 ? `送料${formatYen(m.fee)}＋${m.boxNote}` : `送料のみ（${m.boxNote}）`;
-
-        return `
-          <div class="bg-white rounded-xl border ${idx === 0 ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200'} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1 min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${pf.badgeClass}">${pf.name}</span>
-                <span class="text-xs text-slate-500">${m.carrier}</span>
-                ${m.anon ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">匿名</span>' : '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-50 text-amber-700">非匿名</span>'}
-                ${m.track ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-sky-50 text-sky-700">追跡あり</span>' : '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-400">追跡なし</span>'}
-              </div>
-              <div class="text-sm font-bold text-slate-900">${m.name}</div>
-              <div class="text-xs text-slate-500">${m.note} ／ 発送：${m.place}</div>
-            </div>
-            <div class="flex sm:flex-col items-baseline sm:items-end justify-between gap-1 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-              <div class="flex items-center gap-2">
-                ${diffBadge}
-                <span class="text-lg font-extrabold text-slate-900">${formatYen(m.totalCost)}</span>
-              </div>
-              <div class="text-[11px] text-slate-500">${boxText}</div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function showToast(msg) {
-      elToast.textContent = msg;
-      elToast.classList.remove('opacity-0');
-      elToast.classList.add('opacity-100');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        elToast.classList.remove('opacity-100');
-        elToast.classList.add('opacity-0');
-      }, 2200);
-    }
-
-    // Event Listeners
-    document.querySelectorAll('.platform-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.platform = btn.dataset.platform;
-        document.querySelectorAll('.platform-btn').forEach((b) => {
-          b.classList.remove('tab-active');
-          b.classList.add('bg-white', 'text-slate-700');
-        });
-        btn.classList.add('tab-active');
-        btn.classList.remove('bg-white', 'text-slate-700');
-        render();
-      });
-    });
-
-    document.querySelectorAll('.preset-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const p = PRESETS[btn.dataset.preset];
-        if (!p) return;
-        state.length = p.l;
-        state.width = p.w;
-        state.height = p.h;
-        state.weight = p.g;
-        elLength.value = p.l;
-        elWidth.value = p.w;
-        elHeight.value = p.h;
-        elWeight.value = p.g;
-        render();
-      });
-    });
-
-    [
-      [elLength, 'length'],
-      [elWidth, 'width'],
-      [elHeight, 'height'],
-      [elWeight, 'weight']
-    ].forEach(([el, key]) => {
-      el.addEventListener('input', () => {
-        state[key] = el.value;
-        render();
-      });
-    });
-
-    elIncludeBox.addEventListener('change', () => {
-      state.includeBox = elIncludeBox.checked;
-      render();
-    });
-
-    elAnonOnly.addEventListener('change', () => {
-      state.anonOnly = elAnonOnly.checked;
-      render();
-    });
-
-    elIncludeEco.addEventListener('change', () => {
-      state.includeEco = elIncludeEco.checked;
-      render();
-    });
-
-    elToggleTableBtn.addEventListener('click', () => {
-      const isHidden = elRateTablePanel.classList.toggle('hidden');
-      elToggleTableIcon.textContent = isHidden ? '＋' : '－';
-    });
-
-    elCopyBtn.addEventListener('click', () => {
-      if (!state.lastBest) {
-        showToast('コピーできる結果がありません');
-        return;
-      }
-      const b = state.lastBest;
-      const pName = PLATFORMS[b.platform].name;
-      const text = `【フリマ送料最安結果】サイズ ${state.length}×${state.width}×${state.height}cm / ${state.weight}g → ${pName}「${b.name}」${formatYen(b.totalCost)}（送料${formatYen(b.fee)}${b.boxFee > 0 ? '＋' + b.boxNote : ''}）`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('最安結果をコピーしました')).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
-    });
-
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('最安結果をコピーしました');
-      } catch (e) {
-        showToast('コピーに失敗しました');
-      }
-      document.body.removeChild(ta);
-    }
-
-    // Initial render
-    render();
-  </script>
 </body>
 </html>
