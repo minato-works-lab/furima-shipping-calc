@@ -412,6 +412,29 @@
     );
   }
 
+  function buildProfitCalcUrl(best) {
+    const base = 'https://minato-works-lab.github.io/furima-profit-calc/';
+    const id = best && best.id ? best.id : '';
+    const suffixMap = [
+      ['_post_mini', 'post_mini'],
+      ['_nekopos', 'nekopos'],
+      ['_post_seal', 'post_seal'],
+      ['_yuplus', 'yuplus'],
+      ['_compact_thin', 'compact'],
+      ['_compact', 'compact'],
+      ['_tak60', 'tak60'],
+      ['_tak80', 'tak80'],
+      ['_tak100', 'tak100']
+    ];
+    for (const [suffix, presetId] of suffixMap) {
+      if (id.endsWith(suffix)) {
+        return `${base}?shipping=${encodeURIComponent(presetId)}`;
+      }
+    }
+    const cost = best && Number.isFinite(best.totalCost) ? Math.max(0, Math.round(best.totalCost)) : 0;
+    return `${base}?shipping=custom&customShipping=${cost}`;
+  }
+
   function renderBestCard(best) {
     clearEl(elBest);
     const pInfo = PLATFORMS[best.platform];
@@ -436,7 +459,14 @@
         createEl('div', null, [
           createEl('div', { className: 'best-name', text: best.name }),
           createEl('div', { className: 'best-note', text: best.note }),
-          createEl('div', { className: 'best-place', text: `発送場所：${best.place}` })
+          createEl('div', { className: 'best-place', text: `発送場所：${best.place}` }),
+          createEl('div', { className: 'best-actions-row' }, [
+            createEl('a', {
+              className: 'profit-link-btn',
+              text: 'この送料で利益計算 →',
+              attrs: { href: buildProfitCalcUrl(best) }
+            })
+          ])
         ]),
         createEl('div', { className: 'best-price-box' }, [
           createEl('div', {

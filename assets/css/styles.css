@@ -725,6 +725,29 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.best-actions-row {
+  margin-top: 10px;
+}
+
+.profit-link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--primary-border);
+  background-color: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.profit-link-btn:hover {
+  background-color: #dce7f5;
+}
+
 /* Platform Badges */
 .platform-mercari {
   background-color: #fde8e8;
