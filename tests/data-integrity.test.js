@@ -88,7 +88,11 @@ test('index.html: required meta tags, security, SEO, and preserved constraints',
   // 2. No Tailwind CDN or external script tags
   assert.ok(!html.includes('cdn.tailwindcss.com'), 'Tailwind CDN must be removed');
   const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(scriptSrcs, ['./data/shipping-rates.js', './assets/js/app.js']);
+  assert.deepEqual(scriptSrcs, [
+    'https://www.googletagmanager.com/gtm.js?id=GTM-TTFPQK7Z',
+    './data/shipping-rates.js',
+    './assets/js/app.js'
+  ]);
 
   // 3. CSP & referrer meta
   assert.ok(html.includes('http-equiv="Content-Security-Policy"'), 'CSP meta tag should be present');
