@@ -96,7 +96,12 @@ test('index.html: required meta tags, security, SEO, and preserved constraints',
 
   // 3. CSP & referrer meta
   assert.ok(html.includes('http-equiv="Content-Security-Policy"'), 'CSP meta tag should be present');
+  assert.ok(html.includes('frame-src https://www.googletagmanager.com;'), 'CSP must allow minimal GTM frame-src');
   assert.ok(html.includes('name="referrer" content="strict-origin-when-cross-origin"'));
+  assert.ok(
+    html.includes('<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TTFPQK7Z" height="0" width="0" class="gtm-noscript" title="Google Tag Manager"></iframe></noscript>'),
+    'GTM noscript iframe must use class="gtm-noscript" without inline style'
+  );
 
   // 4. JSON-LD valid & matches FAQ count
   const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
@@ -136,11 +141,13 @@ test('index.html: required meta tags, security, SEO, and preserved constraints',
     );
   }
 
-  // 7. Operator, contact, portal & privacy policy links
+  // 7. Operator, contact, portal, X & privacy policy links
   assert.ok(html.includes('Minato Works'));
   assert.ok(html.includes('minato.works.lab@gmail.com'));
   assert.ok(html.includes('https://minato-works-lab.github.io/'), 'Must link to Minato Works portal');
   assert.ok(html.includes('https://minato-works-lab.github.io/privacy.html'), 'Must link to privacy policy');
+  assert.ok(html.includes('href="https://x.com/minato_work_lab"'), 'Must link to official X account');
+  assert.ok(html.includes('id="mobile-sticky-bar"'), 'SP sticky summary bar container must exist');
 });
 
 test('static SEO & asset files: favicon.svg, og-image.png, robots.txt, sitemap.xml', () => {

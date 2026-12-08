@@ -125,6 +125,7 @@ function createDomEnv(options = {}) {
       this.dispatchEvent('click');
     }
     select() {}
+    scrollIntoView() {}
     querySelector(sel) {
       if (sel.startsWith('.')) {
         const cls = sel.slice(1);
@@ -190,6 +191,7 @@ function createDomEnv(options = {}) {
   makeEl('button', 'copy-result-btn');
   makeEl('button', 'reset-btn');
   makeEl('div', 'toast');
+  makeEl('div', 'mobile-sticky-bar');
   makeEl('button', 'toggle-table-btn', { 'aria-expanded': 'false', 'aria-controls': 'rate-table-panel' });
   const ratePanel = makeEl('div', 'rate-table-panel');
   ratePanel.hidden = true;
@@ -534,4 +536,43 @@ test('Security & persistence: opt-in localStorage and corrupted data resilience'
   // 3. Invalid FURIMA_DATA shows error alert gracefully
   const envBadData = createDomEnv({ skipRates: true, customData: { METHODS: [] } });
   assert.ok(envBadData.getBestText().includes('料金データの読み込みまたは検証に失敗しました'));
+});
+
+test('UX handoff & SP sticky summary bar: box param, list links, and mobile sticky bar updates', () => {
+  const env = createDomEnv();
+  const stickyEl = env.byId.get('mobile-sticky-bar');
+  assert.ok(stickyEl.textContent.includes('最安：'));
+  assert.ok(stickyEl.textContent.includes('170円'));
+
+  // Best card & list card links include &box=1 when includeBox=true
+  const bestHrefOn = env.byId.get('best-result-container').querySelector('.profit-link-btn').getAttribute('href');
+  assert.ok(bestHrefOn.includes('shipping=post_mini'));
+  assert.ok(bestHrefOn.includes('box=1'));
+
+  const listItemsOn = env.getListItems();
+  assert.ok(listItemsOn.length > 0);
+  for (const card of listItemsOn) {
+    const link = card.querySelector('.result-profit-link');
+    assert.ok(link, 'Each comparison card should contain a subtle profit-calc text link');
+    assert.equal(link.textContent, '利益計算 →');
+    const href = link.getAttribute('href');
+    assert.ok(
+      href.includes('box=1') || href.includes('shipping=custom'),
+      `Expected box=1 or custom fallback in ${href}`
+    );
+  }
+
+  // Toggle includeBox OFF -> preset hrefs switch to box=0 and sticky bar reflects 150円
+  env.setToggle('opt-include-box', false);
+  const bestHrefOff = env.byId.get('best-result-container').querySelector('.profit-link-btn').getAttribute('href');
+  assert.ok(bestHrefOff.includes('box=0'));
+  assert.ok(stickyEl.textContent.includes('150円'));
+
+  // Invalid input updates sticky bar error state
+  env.setInputs('', 15, 2.5, 250);
+  assert.ok(stickyEl.textContent.includes('サイズ・重さの入力値を確認してください'));
+
+  // Empty result updates sticky bar empty state
+  env.setInputs(200, 1, 1, 1000);
+  assert.ok(stickyEl.textContent.includes('該当なし（0件）'));
 });

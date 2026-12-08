@@ -77,24 +77,24 @@ furima-shipping-calc/
 ### 4.4 空状態リカバリと第2弾ツールへのハンドオフ
 
 - **空状態（`renderEmptyState`）：** 一致件数 0 件時、「匿名配送のみ」のワンタップ解除や「すべてのアプリで比較」への切替ボタン、または 200cm/30kg 超過時の大型配送案内を表示する。
-- **利益シミュレーター連携（`buildProfitCalcUrl`）：** 最安おすすめカード内の「この送料で利益計算 →」リンクから、`?shipping=<presetId>`（該当プリセット外は `?shipping=custom&customShipping=<totalCost>`）を付与して第2弾ツールへ条件を引き継ぐ。
+- **利益シミュレーター連携（`buildProfitCalcUrl`）：** 最安おすすめカード内の「この送料で利益計算 →」リンクおよび比較一覧カード内の控えめな「利益計算 →」テキストリンクから、`?shipping=<presetId>&box=<1|0>`（該当プリセット外は `?shipping=custom&customShipping=<totalCost>`）を付与して第2弾ツールへ発送方法および資材費込み設定を引き継ぐ。
 
 ---
 
 ## 5. UI/UX・レスポンシブ設計
 
-- **カラー＆トーン:** ライトグレー（`#f5f6f8`）＋白サーフェス（`#ffffff`）＋1px罫線（`#dfe3e8`）＋インディゴネイビー（`#1e3a5f`）＋等幅数字（`tabular-nums`）。
-- **PC（1024px以上）：** 左入力パネル（`390px` sticky）＋右結果表示（最安カード・節約アドバイス・比較一覧）の2カラムワークスペース。
-- **SP（375px前後）：** 1カラム縦積み、タップ領域 36〜44px 以上確保、横スクロールゼロ。料金早見表は横スクロール＋1列目 `position: sticky; left: 0` 固定。
+- **カラー＆トーン:** ライトグレー（`#f5f6f8`）＋白サーフェス（`#ffffff`）＋1px罫線（`#dfe3e8`）＋インディゴネイビー（`#1e3a5f`）＋等幅数字（`tabular-nums`）。ファビコン（`#1e3a5f`/`#ffffff`/`#93c5fd`）およびヘッダー `[M]`＋`Minato Works` ロゴリンクをポータル・姉妹ツールと統一し、タイトル（`<h1>`）は `#top` へのアンカーとしてHTML5非ネスト構造を維持する。
+- **PC（1024px以上）：** 左入力パネル（`390px` sticky）＋右結果表示（最安カード・節約アドバイス・比較一覧）の2カラムワークスペース。寸法・重さ入力欄はフォーカス時に全選択する。
+- **SP（375px前後）：** 1カラム縦積み、画面下部スティッキーサマリーバー（`#mobile-sticky-bar`）、タップ領域 36〜44px 以上確保、横スクロールゼロ。料金早見表は横スクロール＋1列目 `position: sticky; left: 0` 固定。
 - **アクセシビリティ:** `:focus-visible` アウトライン、`aria-live="polite"`、`aria-pressed`、`aria-expanded`、`role="alert"`。
 
 ---
 
 ## 6. セキュリティ・計測・テスト
 
-- **XSS / CSP 対策:** `innerHTML`・`eval`・`new Function` を一切使用せず、`createElement`＋`textContent` のみで DOM を構築。`<meta http-equiv="Content-Security-Policy">` で実行元・画像元・接続先を制限。
+- **XSS / CSP 対策:** `innerHTML`・`eval`・`new Function` を一切使用せず、`createElement`＋`textContent` のみで DOM を構築。`<meta http-equiv="Content-Security-Policy">` で実行元・画像元・接続先・`frame-src`（`https://www.googletagmanager.com` のみ）を制限。
 - **プライバシー:** `localStorage`（`furima_calc_prefs_v2`）は初期 OFF のオプトイン方式。OFF 切替時は即座に `removeItem` で削除し、PII は一切保存しない。
-- **SEO・計測:** GSC 認証タグ、GTM/GA4（`GTM-TTFPQK7Z`）、JSON-LD（`WebApplication` + `FAQPage`）、OGP、`sitemap.xml`、`robots.txt`。
+- **SEO・計測:** GSC 認証タグ、GTM/GA4（`GTM-TTFPQK7Z`、`<noscript>` 併用）、JSON-LD（`WebApplication` + `FAQPage`）、OGP、`sitemap.xml`、`robots.txt`。フッターに公式 X（`@minato_work_lab`）導線を掲載。
 - **テスト実行:**
   ```bash
   node --test tests/*.test.js
