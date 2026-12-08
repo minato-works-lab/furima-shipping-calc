@@ -136,9 +136,11 @@ test('index.html: required meta tags, security, SEO, and preserved constraints',
     );
   }
 
-  // 7. Operator & contact
+  // 7. Operator, contact, portal & privacy policy links
   assert.ok(html.includes('Minato Works'));
   assert.ok(html.includes('minato.works.lab@gmail.com'));
+  assert.ok(html.includes('https://minato-works-lab.github.io/'), 'Must link to Minato Works portal');
+  assert.ok(html.includes('https://minato-works-lab.github.io/privacy.html'), 'Must link to privacy policy');
 });
 
 test('static SEO & asset files: favicon.svg, og-image.png, robots.txt, sitemap.xml', () => {
