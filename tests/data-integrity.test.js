@@ -89,7 +89,7 @@ test('index.html: required meta tags, security, SEO, and preserved constraints',
   assert.ok(!html.includes('cdn.tailwindcss.com'), 'Tailwind CDN must be removed');
   const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(scriptSrcs, [
-    'https://www.googletagmanager.com/gtm.js?id=GTM-TTFPQK7Z',
+    'https://www.googletagmanager.com/gtm.js?id=GTM-KCWZ9M5N',
     './data/shipping-rates.js',
     './assets/js/app.js'
   ]);
@@ -99,7 +99,7 @@ test('index.html: required meta tags, security, SEO, and preserved constraints',
   assert.ok(html.includes('frame-src https://www.googletagmanager.com;'), 'CSP must allow minimal GTM frame-src');
   assert.ok(html.includes('name="referrer" content="strict-origin-when-cross-origin"'));
   assert.ok(
-    html.includes('<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TTFPQK7Z" height="0" width="0" class="gtm-noscript" title="Google Tag Manager"></iframe></noscript>'),
+    html.includes('<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KCWZ9M5N" height="0" width="0" class="gtm-noscript" title="Google Tag Manager"></iframe></noscript>'),
     'GTM noscript iframe must use class="gtm-noscript" without inline style'
   );
 

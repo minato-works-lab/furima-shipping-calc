@@ -94,7 +94,7 @@ furima-shipping-calc/
 
 - **XSS / CSP 対策:** `innerHTML`・`eval`・`new Function` を一切使用せず、`createElement`＋`textContent` のみで DOM を構築。`<meta http-equiv="Content-Security-Policy">` で実行元・画像元・接続先・`frame-src`（`https://www.googletagmanager.com` のみ）を制限。
 - **プライバシー:** `localStorage`（`furima_calc_prefs_v2`）は初期 OFF のオプトイン方式。OFF 切替時は即座に `removeItem` で削除し、PII は一切保存しない。
-- **SEO・計測:** GSC 認証タグ、GTM/GA4（`GTM-TTFPQK7Z`、`<noscript>` 併用）、JSON-LD（`WebApplication` + `FAQPage`）、OGP、`sitemap.xml`、`robots.txt`。フッターに公式 X（`@minato_work_lab`）導線を掲載。
+- **SEO・計測:** GSC 認証タグ、GTM/GA4（`GTM-KCWZ9M5N`、`<noscript>` 併用）、JSON-LD（`WebApplication` + `FAQPage`）、OGP、`sitemap.xml`、`robots.txt`。フッターに公式 X（`@minato_work_lab`）導線を掲載。
 - **テスト実行:**
   ```bash
   node --test tests/*.test.js
