@@ -175,6 +175,7 @@ function createDomEnv(options = {}) {
   makeEl('input', 'input-weight', { value: '250' }).value = '250';
   makeEl('strong', 'dim-sum');
   makeEl('strong', 'weight-kg');
+  makeEl('span', 'sample-input-badge').hidden = false;
 
   const box = makeEl('input', 'opt-include-box');
   box.checked = true;
@@ -337,14 +338,17 @@ function createDomEnv(options = {}) {
     getStatusEl: () => byId.get('best-result-container'),
     getSavingText: () => byId.get('saving-advice-container').textContent,
     getListItems: () => byId.get('results-list').children,
-    triggerIntersection: (isIntersecting) => {
-      if (intersectionCb) intersectionCb([{ isIntersecting }]);
+    triggerIntersection: (isIntersecting, top = 100) => {
+      if (intersectionCb) {
+        intersectionCb([{ isIntersecting, boundingClientRect: { top } }]);
+      }
     }
   };
 }
 
 test('Normal: initial boot renders defaults and cheapest method (Rakuma Yu-Packet Post mini 170 yen)', () => {
   const env = createDomEnv();
+  assert.equal(env.byId.get('sample-input-badge').hidden, false);
   assert.equal(env.byId.get('dim-sum').textContent, '37.5');
   assert.equal(env.byId.get('weight-kg').textContent, '0.25');
   assert.equal(env.byId.get('copy-result-btn').disabled, false);
@@ -356,7 +360,16 @@ test('Normal: initial boot renders defaults and cheapest method (Rakuma Yu-Packe
   assert.ok(bestText.includes('ゆうパケットポストmini'));
   assert.ok(bestText.includes('170円'));
   assert.ok(env.byId.get('match-count').textContent.includes('ヒット'));
-  assert.equal(env.byId.get('advanced-summary-meta').textContent, '資材込・匿名のみ');
+  assert.equal(env.byId.get('advanced-summary-meta').textContent, '計37.5cm・資材込・匿名');
+  const items = env.getListItems();
+  assert.equal(items[0].querySelector('.result-diff-line'), null);
+  assert.equal(items[1].querySelector('.result-diff-line').textContent, '1位より10円高い');
+
+  // Tie scenario: 120-size parcel (45x35x30, 4500g) renders 1位と同額 on tied 2nd result
+  env.setInputs(45, 35, 30, 4500);
+  assert.equal(env.byId.get('sample-input-badge').hidden, true);
+  const tieItems = env.getListItems();
+  assert.equal(tieItems[1].querySelector('.result-diff-line').textContent, '1位と同額');
 });
 
 test('Normal: presets update dimensions, aria-pressed, and cheapest results', () => {
@@ -563,6 +576,7 @@ test('Security & persistence: opt-in localStorage and corrupted data resilience'
   const envReloaded = createDomEnv({ initialStorage: { furima_calc_prefs_v2: savedJson } });
   assert.equal(String(envReloaded.byId.get('input-length').value), '18');
   assert.equal(envReloaded.byId.get('opt-save-prefs').checked, true);
+  assert.equal(envReloaded.byId.get('sample-input-badge').hidden, true);
 
   // Turning OFF removes stored key
   envReloaded.setToggle('opt-save-prefs', false);
@@ -576,29 +590,34 @@ test('Security & persistence: opt-in localStorage and corrupted data resilience'
 test('UX handoff & SP sticky summary bar: box param, list links, IME input, IntersectionObserver & runner-up', () => {
   const env = createDomEnv();
   const stickyEl = env.byId.get('mobile-sticky-bar');
-  assert.ok(stickyEl.textContent.includes('ラクマ'));
+  assert.ok(stickyEl.textContent.includes('楽天ラクマ'));
+  assert.ok(stickyEl.textContent.includes('最安'));
   assert.ok(stickyEl.textContent.includes('170円'));
-  assert.ok(stickyEl.textContent.includes('2位：'));
-  assert.ok(stickyEl.textContent.includes('配送方法を見る ↓'));
+  assert.ok(stickyEl.textContent.includes('2位：メルカリ 180円'));
+  assert.ok(stickyEl.textContent.includes('比較を見る ↓'));
 
-  // IntersectionObserver & advanced-options toggle control sticky bar visibility
-  env.triggerIntersection(true);
+  // IntersectionObserver hides sticky bar whenever 1st card is visible, even if advanced options is open
+  env.triggerIntersection(true, 100);
   assert.equal(stickyEl.classList.contains('is-hidden'), true);
-  assert.equal(stickyEl.classList.contains('is-advanced-open'), false);
   const adv = env.byId.get('advanced-options');
   adv.open = true;
   adv.dispatchEvent('toggle');
+  assert.equal(stickyEl.classList.contains('is-hidden'), true);
+  env.triggerIntersection(false, -120);
   assert.equal(stickyEl.classList.contains('is-hidden'), false);
-  assert.equal(stickyEl.classList.contains('is-advanced-open'), true);
+  assert.ok(stickyEl.textContent.includes('比較を見る ↑'));
+  env.triggerIntersection(false, 680);
+  assert.ok(stickyEl.textContent.includes('比較を見る ↓'));
   env.byId.get('close-advanced-btn').click();
   assert.equal(adv.open, false);
-  assert.equal(stickyEl.classList.contains('is-hidden'), true);
 
-  // Full-width Japanese IME inputs normalize cleanly
+  // Full-width Japanese IME inputs normalize cleanly & hide sample badge until reset
   env.setInputs('２０', '１５', '３．５', '２５０');
   assert.equal(env.byId.get('input-length').getAttribute('aria-invalid'), 'false');
   assert.equal(env.byId.get('saving-advice-container').hidden, false);
+  assert.equal(env.byId.get('sample-input-badge').hidden, true);
   env.byId.get('reset-btn').click();
+  assert.equal(env.byId.get('sample-input-badge').hidden, false);
 
   // First card & all comparison list cards include .result-profit-link with &box=1 when includeBox=true
   const listItemsOn = env.getListItems();

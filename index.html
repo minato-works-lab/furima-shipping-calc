@@ -126,14 +126,14 @@
         </div>
       </div>
       <nav class="header-nav" aria-label="ツールナビゲーション">
-        <a href="https://minato-works-lab.github.io/furima-profit-calc/" class="nav-chip nav-chip-sister">利益・売価逆算へ →</a>
+        <a href="https://minato-works-lab.github.io/furima-profit-calc/" class="nav-chip nav-chip-sister">利益計算へ →</a>
         <a href="https://minato-works-lab.github.io/" class="nav-chip">全ツール一覧</a>
       </nav>
     </div>
   </header>
 
   <main class="container main-content">
-    <p class="tool-premise">縦・横・厚さ・重さから3社の最安送料（専用資材費込）を自動判定（端末内計算）</p>
+    <p class="tool-premise">3社の最安送料（資材費込）を自動判定（端末内計算）</p>
     <div class="workspace-grid">
     <!-- Input Card -->
     <section class="input-card" aria-label="荷物条件の入力">
@@ -151,7 +151,10 @@
       <!-- Dimension & Weight Inputs -->
       <fieldset class="field-group">
         <div class="group-header">
-          <legend class="group-label">荷物のサイズ・重さ</legend>
+          <span class="group-label-wrap">
+            <legend class="group-label">荷物のサイズ・重さ</legend>
+            <span id="sample-input-badge" class="sample-badge">入力例</span>
+          </span>
           <button id="reset-btn" type="button" class="reset-btn">リセット</button>
         </div>
         <div class="dim-grid">
@@ -173,11 +176,6 @@
           </div>
         </div>
 
-        <div class="dim-summary">
-          3辺合計：<strong id="dim-sum">37.5</strong> cm ／
-          重さ：<strong id="weight-kg">0.25</strong> kg
-        </div>
-
         <div class="thickness-quick-wrap" role="group" aria-label="厚さのワンタップ補助ボタン">
           <span class="thickness-quick-label">厚さクイック：</span>
           <div class="thickness-chips">
@@ -193,10 +191,14 @@
       <!-- Collapsible Presets & Filters (Collapsed by default for Result-First viewport) -->
       <details id="advanced-options" class="advanced-options">
         <summary class="advanced-summary">
-          <span class="advanced-summary-title">プリセット・絞り込み条件</span>
-          <span id="advanced-summary-meta" class="advanced-summary-meta">資材込・匿名のみ</span>
+          <span class="advanced-summary-title">よくある荷物・詳細条件</span>
+          <span id="advanced-summary-meta" class="advanced-summary-meta">計37.5cm・資材込・匿名</span>
         </summary>
         <div class="advanced-body">
+          <div class="dim-summary">
+            3辺合計：<strong id="dim-sum">37.5</strong> cm ／
+            重さ：<strong id="weight-kg">0.25</strong> kg
+          </div>
           <!-- Quick Presets -->
           <fieldset class="field-group">
             <legend class="group-label">よくある荷物から選ぶ（ワンタップ入力）</legend>
@@ -264,9 +266,12 @@
           <h2 id="results-heading" class="section-heading" tabindex="-1">
             配送方法一覧 <span id="match-count" class="match-count"></span>
           </h2>
-          <span class="section-order-note">実質送料が安い順</span>
+          <div class="section-meta-line">
+            <span class="section-order-note">実質送料が安い順</span>
+            <span class="section-verified-date">・送料 12/03 確認</span>
+          </div>
         </div>
-        <button id="copy-result-btn" type="button" class="copy-btn">最安結果をコピー</button>
+        <button id="copy-result-btn" type="button" class="copy-btn">結果をコピー</button>
       </div>
       <div id="results-list" class="results-list"></div>
       <div id="show-more-container"></div>
