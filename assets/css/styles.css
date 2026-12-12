@@ -958,7 +958,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 2px;
+  gap: 2px 8px;
 }
 
 .section-order-note {

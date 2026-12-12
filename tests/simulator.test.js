@@ -359,17 +359,29 @@ test('Normal: initial boot renders defaults and cheapest method (Rakuma Yu-Packe
   assert.ok(bestText.includes('楽天ラクマ'));
   assert.ok(bestText.includes('ゆうパケットポストmini'));
   assert.ok(bestText.includes('170円'));
+  assert.ok(bestText.includes('内寸21.1×16.8cm・目安厚さ3cm・2kg以内（ポスト投函可）'));
   assert.ok(env.byId.get('match-count').textContent.includes('ヒット'));
   assert.equal(env.byId.get('advanced-summary-meta').textContent, '計37.5cm・資材込・匿名');
   const items = env.getListItems();
+  assert.equal(items.length, 5);
   assert.equal(items[0].querySelector('.result-diff-line'), null);
   assert.equal(items[1].querySelector('.result-diff-line').textContent, '1位より10円高い');
+  assert.ok(items[1].textContent.includes('内寸21.1×16.8cm・目安厚さ3cm・2kg以内（ポスト投函可）'));
+  assert.ok(items[2].textContent.includes('内寸21.1×16.8cm・目安厚さ3cm・2kg以内（ポスト投函可）'));
 
-  // Tie scenario: 120-size parcel (45x35x30, 4500g) renders 1位と同額 on tied 2nd result
+  // Tie scenario: 120-size parcel (45x35x30, 4500g) gives 同額最安 to all 5 tied cards & sticky bar tie label
   env.setInputs(45, 35, 30, 4500);
   assert.equal(env.byId.get('sample-input-badge').hidden, true);
   const tieItems = env.getListItems();
   assert.equal(tieItems[1].querySelector('.result-diff-line').textContent, '1位と同額');
+  assert.ok(tieItems[0].textContent.includes('同額最安'));
+  assert.ok(tieItems[1].textContent.includes('同額最安'));
+  assert.ok(tieItems[2].textContent.includes('同額最安'));
+  assert.ok(tieItems[3].textContent.includes('同額最安'));
+  assert.ok(tieItems[4].textContent.includes('同額最安'));
+  const tieSticky = env.byId.get('mobile-sticky-bar');
+  assert.ok(tieSticky.textContent.includes('同額最安（5件）'));
+  assert.ok(tieSticky.textContent.includes('同額：ラクマ 1,200円'));
 });
 
 test('Normal: presets update dimensions, aria-pressed, and cheapest results', () => {
@@ -464,14 +476,14 @@ test('Normal: show-more pagination, reset, copy, and accordions', async () => {
   env.setToggle('opt-anon-only', false);
   env.setInputs(15, 10, 0.8, 30);
 
-  // Initially capped at 15 items
-  assert.equal(env.getListItems().length, 15);
+  // Initially capped at 5 items
+  assert.equal(env.getListItems().length, 5);
   const showMoreBtn = env.byId.get('show-more-container').children[0];
-  assert.ok(showMoreBtn, 'Show more button should appear when > 15 results');
+  assert.ok(showMoreBtn, 'Show more button should appear when > 5 results');
   assert.equal(showMoreBtn.getAttribute('aria-expanded'), 'false');
 
   showMoreBtn.click();
-  assert.ok(env.getListItems().length > 15);
+  assert.ok(env.getListItems().length > 5);
   assert.equal(env.byId.get('show-more-container').children[0].getAttribute('aria-expanded'), 'true');
 
   // Copy button

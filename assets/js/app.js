@@ -3,7 +3,7 @@
 
   const DATA = window.FURIMA_DATA;
   const STORAGE_KEY = 'furima_calc_prefs_v2';
-  const INITIAL_VISIBLE_COUNT = 15;
+  const INITIAL_VISIBLE_COUNT = 5;
   const ALLOWED_PLATFORMS = new Set(['all', 'mercari', 'rakuma', 'yahoo']);
 
   const DIM_MIN = 0.1;
@@ -578,25 +578,32 @@
     setStatusAlert(emptyBox);
   }
 
-  function renderResultsList(matched, bestCost) {
+  function renderResultsList(matched, bestCost, tiedCount) {
     clearEl(elList);
     clearEl(elShowMoreWrap);
 
     const visibleItems = state.showAllResults
       ? matched
       : matched.slice(0, INITIAL_VISIBLE_COUNT);
+    const isTiedBest = tiedCount > 1;
 
     visibleItems.forEach((m, idx) => {
       const pf = PLATFORMS[m.platform];
       const diff = m.totalCost - bestCost;
+      const isBest = m.totalCost === bestCost;
       const boxText =
         m.boxFee > 0
           ? `送料${formatYen(m.fee)}＋${m.boxNote}`
           : `送料のみ（${m.boxNote}）`;
 
       const metaChildren = [];
-      if (idx === 0) {
-        metaChildren.push(createEl('span', { className: 'badge badge-best-sm', text: '最安' }));
+      if (isBest) {
+        metaChildren.push(
+          createEl('span', {
+            className: 'badge badge-best-sm',
+            text: isTiedBest ? '同額最安' : '最安'
+          })
+        );
       }
       metaChildren.push(
         createEl('span', { className: `platform-name-tag ${pf.badgeClass}`, text: pf.name })
@@ -606,7 +613,7 @@
         createEl('div', { className: 'result-meta' }, metaChildren),
         createEl('div', { className: 'result-hero-row' }, [
           createEl('span', {
-            className: `result-price${idx === 0 ? ' is-cheapest-price' : ''}`,
+            className: `result-price${isBest ? ' is-cheapest-price' : ''}`,
             text: formatYen(m.totalCost)
           }),
           createEl('span', { className: 'result-name', text: m.name })
@@ -646,7 +653,7 @@
 
       const item = createEl(
         'article',
-        { className: `result-item${idx === 0 ? ' is-cheapest' : ''}` },
+        { className: `result-item${isBest ? ' is-cheapest' : ''}` },
         [createEl('div', { className: 'result-main' }, mainChildren)]
       );
 
@@ -656,7 +663,7 @@
     if (matched.length > INITIAL_VISIBLE_COUNT) {
       const remaining = matched.length - INITIAL_VISIBLE_COUNT;
       const label = state.showAllResults
-        ? '上位15件のみ表示に戻す'
+        ? `上位${INITIAL_VISIBLE_COUNT}件のみ表示に戻す`
         : `すべて表示（残り${remaining}件）`;
 
       elShowMoreWrap.appendChild(
@@ -738,7 +745,7 @@
     }
   }
 
-  function renderMobileStickyBar(status, best, hitCount, runnerUp) {
+  function renderMobileStickyBar(status, best, hitCount, runnerUp, tiedCount = 1) {
     if (!elMobileStickyBar) return;
     clearEl(elMobileStickyBar);
     const isWarning = status === 'invalid' || status === 'empty';
@@ -795,12 +802,13 @@
       return;
     }
 
+    const isTiedBest = tiedCount > 1;
     const labelLine = createEl('div', { className: 'sticky-bar-label' }, [
       createEl('span', {
         className: 'sticky-bar-platform',
-        text: PLATFORMS[best.platform].name
+        text: isTiedBest ? `${PLATFORMS[best.platform].name}他` : PLATFORMS[best.platform].name
       }),
-      createEl('span', { text: '最安' })
+      createEl('span', { text: isTiedBest ? `同額最安（${tiedCount}件）` : '最安' })
     ]);
 
     const valueRow = createEl('div', { className: 'sticky-bar-value-row' }, [
@@ -815,10 +823,13 @@
     info.appendChild(valueRow);
 
     if (runnerUp) {
+      const isTiedRunnerUp = runnerUp.totalCost === best.totalCost;
       info.appendChild(
         createEl('div', {
           className: 'sticky-bar-runnerup',
-          text: `2位：${getShortPlatformName(runnerUp.platform)} ${formatYen(runnerUp.totalCost)}`
+          text: isTiedRunnerUp
+            ? `同額：${getShortPlatformName(runnerUp.platform)} ${formatYen(runnerUp.totalCost)}`
+            : `2位：${getShortPlatformName(runnerUp.platform)} ${formatYen(runnerUp.totalCost)}`
         })
       );
     }
@@ -920,11 +931,19 @@
     state.lastBest = best;
     elCopyBtn.disabled = false;
 
+    const tiedBestItems = matched.filter((m) => m.totalCost === best.totalCost);
+    const stickyRunnerUp =
+      tiedBestItems.length > 1
+        ? matched.find(
+            (m, i) => i > 0 && m.totalCost === best.totalCost && m.platform !== best.platform
+          ) || matched[1] || null
+        : matched[1] || null;
+
     setStatusAlert(null);
     const advices = findSavingAdvices(l, w, h, g, best.totalCost);
     renderSavingBanner(advices);
-    renderResultsList(matched, best.totalCost);
-    renderMobileStickyBar('ok', best, matched.length, matched[1] || null);
+    renderResultsList(matched, best.totalCost, tiedBestItems.length);
+    renderMobileStickyBar('ok', best, matched.length, stickyRunnerUp, tiedBestItems.length);
   }
 
   // --- Toast & Clipboard ---
