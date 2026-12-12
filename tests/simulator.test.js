@@ -68,6 +68,8 @@ function createDomEnv(options = {}) {
       this.hidden = false;
       this.disabled = false;
       this.checked = false;
+      this.open = false;
+      this.tabIndex = 0;
       this.value = '';
       this._text = '';
     }
@@ -124,6 +126,7 @@ function createDomEnv(options = {}) {
     click() {
       this.dispatchEvent('click');
     }
+    focus() {}
     select() {}
     scrollIntoView() {}
     querySelector(sel) {
@@ -182,20 +185,30 @@ function createDomEnv(options = {}) {
   const save = makeEl('input', 'opt-save-prefs');
   save.checked = false;
 
-  makeEl('div', 'best-result-container');
+  makeEl('div', 'best-result-container', { class: 'status-slot is-empty' });
   const savingEl = makeEl('div', 'saving-advice-container');
   savingEl.hidden = true;
+  makeEl('section', 'results-section');
+  const resultsHeading = makeEl('h2', 'results-heading');
+  resultsHeading.tabIndex = -1;
   makeEl('div', 'results-list');
   makeEl('div', 'show-more-container');
   makeEl('span', 'match-count');
   makeEl('button', 'copy-result-btn');
   makeEl('button', 'reset-btn');
   makeEl('div', 'toast');
-  makeEl('div', 'mobile-sticky-bar');
+  makeEl('div', 'mobile-sticky-bar', { class: 'mobile-sticky-bar is-hidden' });
   makeEl('button', 'toggle-table-btn', { 'aria-expanded': 'false', 'aria-controls': 'rate-table-panel' });
   const ratePanel = makeEl('div', 'rate-table-panel');
   ratePanel.hidden = true;
-  makeEl('span', 'toggle-table-icon');
+  const advOptions = makeEl('details', 'advanced-options');
+  advOptions.open = false;
+  const advSummary = makeEl('summary');
+  advSummary.className = 'advanced-summary';
+  advOptions.appendChild(advSummary);
+  const closeAdvBtn = makeEl('button', 'close-advanced-btn');
+  advOptions.appendChild(closeAdvBtn);
+  makeEl('span', 'advanced-summary-meta');
 
   const platformBtns = ['all', 'mercari', 'rakuma', 'yahoo'].map((p) => {
     const b = makeEl('button', null, { 'data-platform': p, 'aria-pressed': p === 'all' ? 'true' : 'false' });
@@ -224,8 +237,7 @@ function createDomEnv(options = {}) {
     const b = makeEl('button', null, { 'aria-expanded': 'false', 'aria-controls': `faq-panel-${i}` });
     b.className = 'faq-trigger';
     const icon = makeEl('span');
-    icon.className = 'accordion-icon';
-    icon.textContent = '＋';
+    icon.className = 'chevron-icon';
     b.appendChild(icon);
     return b;
   });
@@ -261,10 +273,21 @@ function createDomEnv(options = {}) {
     execCommand: () => true
   };
 
+  let intersectionCb = null;
+  class IntersectionObserverMock {
+    constructor(cb) {
+      intersectionCb = cb;
+    }
+    observe() {}
+    disconnect() {}
+  }
+
   const windowObj = {
     localStorage,
     navigator: navigatorMock,
-    document: documentMock
+    document: documentMock,
+    IntersectionObserver: IntersectionObserverMock,
+    matchMedia: () => ({ matches: false })
   };
 
   const sandbox = {
@@ -305,9 +328,18 @@ function createDomEnv(options = {}) {
       el.checked = checked;
       el.dispatchEvent('change');
     },
-    getBestText: () => byId.get('best-result-container').textContent,
+    getBestText: () => {
+      const statusText = byId.get('best-result-container').textContent;
+      if (statusText) return statusText;
+      const firstItem = byId.get('results-list').children[0];
+      return firstItem ? firstItem.textContent : '';
+    },
+    getStatusEl: () => byId.get('best-result-container'),
     getSavingText: () => byId.get('saving-advice-container').textContent,
-    getListItems: () => byId.get('results-list').children
+    getListItems: () => byId.get('results-list').children,
+    triggerIntersection: (isIntersecting) => {
+      if (intersectionCb) intersectionCb([{ isIntersecting }]);
+    }
   };
 }
 
@@ -317,11 +349,14 @@ test('Normal: initial boot renders defaults and cheapest method (Rakuma Yu-Packe
   assert.equal(env.byId.get('weight-kg').textContent, '0.25');
   assert.equal(env.byId.get('copy-result-btn').disabled, false);
 
+  assert.equal(env.getStatusEl().classList.contains('is-empty'), true);
+  assert.equal(env.getStatusEl().textContent, '');
   const bestText = env.getBestText();
   assert.ok(bestText.includes('楽天ラクマ'));
   assert.ok(bestText.includes('ゆうパケットポストmini'));
   assert.ok(bestText.includes('170円'));
   assert.ok(env.byId.get('match-count').textContent.includes('ヒット'));
+  assert.equal(env.byId.get('advanced-summary-meta').textContent, '資材込・匿名のみ');
 });
 
 test('Normal: presets update dimensions, aria-pressed, and cheapest results', () => {
@@ -538,19 +573,40 @@ test('Security & persistence: opt-in localStorage and corrupted data resilience'
   assert.ok(envBadData.getBestText().includes('料金データの読み込みまたは検証に失敗しました'));
 });
 
-test('UX handoff & SP sticky summary bar: box param, list links, and mobile sticky bar updates', () => {
+test('UX handoff & SP sticky summary bar: box param, list links, IME input, IntersectionObserver & runner-up', () => {
   const env = createDomEnv();
   const stickyEl = env.byId.get('mobile-sticky-bar');
-  assert.ok(stickyEl.textContent.includes('最安：'));
+  assert.ok(stickyEl.textContent.includes('ラクマ'));
   assert.ok(stickyEl.textContent.includes('170円'));
+  assert.ok(stickyEl.textContent.includes('2位：'));
+  assert.ok(stickyEl.textContent.includes('配送方法を見る ↓'));
 
-  // Best card & list card links include &box=1 when includeBox=true
-  const bestHrefOn = env.byId.get('best-result-container').querySelector('.profit-link-btn').getAttribute('href');
+  // IntersectionObserver & advanced-options toggle control sticky bar visibility
+  env.triggerIntersection(true);
+  assert.equal(stickyEl.classList.contains('is-hidden'), true);
+  assert.equal(stickyEl.classList.contains('is-advanced-open'), false);
+  const adv = env.byId.get('advanced-options');
+  adv.open = true;
+  adv.dispatchEvent('toggle');
+  assert.equal(stickyEl.classList.contains('is-hidden'), false);
+  assert.equal(stickyEl.classList.contains('is-advanced-open'), true);
+  env.byId.get('close-advanced-btn').click();
+  assert.equal(adv.open, false);
+  assert.equal(stickyEl.classList.contains('is-hidden'), true);
+
+  // Full-width Japanese IME inputs normalize cleanly
+  env.setInputs('２０', '１５', '３．５', '２５０');
+  assert.equal(env.byId.get('input-length').getAttribute('aria-invalid'), 'false');
+  assert.equal(env.byId.get('saving-advice-container').hidden, false);
+  env.byId.get('reset-btn').click();
+
+  // First card & all comparison list cards include .result-profit-link with &box=1 when includeBox=true
+  const listItemsOn = env.getListItems();
+  assert.ok(listItemsOn.length > 0);
+  const bestHrefOn = listItemsOn[0].querySelector('.result-profit-link').getAttribute('href');
   assert.ok(bestHrefOn.includes('shipping=post_mini'));
   assert.ok(bestHrefOn.includes('box=1'));
 
-  const listItemsOn = env.getListItems();
-  assert.ok(listItemsOn.length > 0);
   for (const card of listItemsOn) {
     const link = card.querySelector('.result-profit-link');
     assert.ok(link, 'Each comparison card should contain a subtle profit-calc text link');
@@ -564,15 +620,20 @@ test('UX handoff & SP sticky summary bar: box param, list links, and mobile stic
 
   // Toggle includeBox OFF -> preset hrefs switch to box=0 and sticky bar reflects 150円
   env.setToggle('opt-include-box', false);
-  const bestHrefOff = env.byId.get('best-result-container').querySelector('.profit-link-btn').getAttribute('href');
+  const bestHrefOff = env.getListItems()[0].querySelector('.result-profit-link').getAttribute('href');
   assert.ok(bestHrefOff.includes('box=0'));
   assert.ok(stickyEl.textContent.includes('150円'));
+  assert.ok(env.byId.get('advanced-summary-meta').textContent.includes('送料のみ'));
 
-  // Invalid input updates sticky bar error state
+  // Invalid input updates status slot and sticky bar error state
   env.setInputs('', 15, 2.5, 250);
+  assert.equal(env.getStatusEl().classList.contains('is-empty'), false);
+  assert.equal(stickyEl.classList.contains('is-deficit'), true);
   assert.ok(stickyEl.textContent.includes('サイズ・重さの入力値を確認してください'));
 
-  // Empty result updates sticky bar empty state
+  // Empty result updates status slot and sticky bar empty state
   env.setInputs(200, 1, 1, 1000);
+  assert.equal(env.getStatusEl().classList.contains('is-empty'), false);
+  assert.equal(stickyEl.classList.contains('is-deficit'), true);
   assert.ok(stickyEl.textContent.includes('該当なし（0件）'));
 });

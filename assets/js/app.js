@@ -69,14 +69,24 @@
   }
 
   // --- Validation & Formatting ---
+  function normalizeNumberInput(raw) {
+    if (typeof raw === 'number') return raw;
+    if (typeof raw !== 'string') return '';
+    return raw
+      .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+      .replace(/．/g, '.')
+      .replace(/[,，\s　]/g, '')
+      .trim();
+  }
+
   function parseStrictNumber(raw) {
     if (typeof raw === 'number') {
       return Number.isFinite(raw) ? raw : NaN;
     }
     if (typeof raw !== 'string') return NaN;
-    const trimmed = raw.trim();
-    if (trimmed === '' || /[eE]/.test(trimmed)) return NaN;
-    const num = Number(trimmed);
+    const normalized = normalizeNumberInput(raw);
+    if (normalized === '' || /[eE]/.test(normalized)) return NaN;
+    const num = Number(normalized);
     return Number.isFinite(num) ? num : NaN;
   }
 
@@ -117,6 +127,8 @@
   const elSavePrefs = document.getElementById('opt-save-prefs');
   const elBest = document.getElementById('best-result-container');
   const elSaving = document.getElementById('saving-advice-container');
+  const elResultsSection = document.getElementById('results-section');
+  const elResultsHeading = document.getElementById('results-heading');
   const elList = document.getElementById('results-list');
   const elShowMoreWrap = document.getElementById('show-more-container');
   const elCount = document.getElementById('match-count');
@@ -125,7 +137,9 @@
   const elToast = document.getElementById('toast');
   const elToggleTableBtn = document.getElementById('toggle-table-btn');
   const elRateTablePanel = document.getElementById('rate-table-panel');
-  const elToggleTableIcon = document.getElementById('toggle-table-icon');
+  const elAdvancedOptions = document.getElementById('advanced-options');
+  const elCloseAdvancedBtn = document.getElementById('close-advanced-btn');
+  const elAdvancedSummaryMeta = document.getElementById('advanced-summary-meta');
   const elMobileStickyBar = document.getElementById('mobile-sticky-bar');
 
   const platformButtons = Array.from(document.querySelectorAll('.platform-btn'));
@@ -163,6 +177,46 @@
     showAllResults: false,
     lastBest: null
   };
+
+  let isResultsVisible = false;
+  let isAdvancedOpen = Boolean(elAdvancedOptions && elAdvancedOptions.open);
+
+  function shouldShowStickyBar() {
+    return isAdvancedOpen || !isResultsVisible;
+  }
+
+  function getShortPlatformName(pid) {
+    return (
+      {
+        mercari: 'メルカリ',
+        rakuma: 'ラクマ',
+        yahoo: 'Yahoo!',
+        common: '各社共通'
+      }[pid] || PLATFORMS[pid].name
+    );
+  }
+
+  function scrollToElementAccessible(targetEl, focusEl) {
+    const reduced =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+      targetEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    }
+    if (focusEl && typeof focusEl.focus === 'function') {
+      focusEl.focus({ preventScroll: true });
+    }
+  }
+
+  function setStatusAlert(cardNode) {
+    clearEl(elBest);
+    if (!cardNode) {
+      elBest.classList.add('is-empty');
+      return;
+    }
+    elBest.classList.remove('is-empty');
+    elBest.appendChild(cardNode);
+  }
 
   // --- Opt-in localStorage Persistence ---
   function safeStorageGet(key) {
@@ -436,55 +490,7 @@
     return `${base}?shipping=custom&customShipping=${cost}`;
   }
 
-  function renderBestCard(best) {
-    clearEl(elBest);
-    const pInfo = PLATFORMS[best.platform];
-    const breakdown =
-      best.boxFee > 0
-        ? `送料 ${formatYen(best.fee)} ＋ ${best.boxNote}`
-        : `送料のみ（${best.boxNote}）`;
-
-    const card = createEl('div', { className: 'best-card' }, [
-      createEl('div', { className: 'best-top' }, [
-        createEl('div', { className: 'badge-row' }, [
-          createEl('span', { className: 'badge badge-best', text: '最安おすすめ' }),
-          createEl('span', { className: `badge ${pInfo.badgeClass}`, text: pInfo.name }),
-          createEl('span', {
-            className: `badge ${best.anon ? 'badge-anon-dark' : 'badge-nonanon-dark'}`,
-            text: best.anon ? '匿名配送' : '非匿名'
-          })
-        ]),
-        createEl('span', { className: 'best-carrier', text: best.carrier })
-      ]),
-      createEl('div', { className: 'best-body' }, [
-        createEl('div', null, [
-          createEl('div', { className: 'best-name', text: best.name }),
-          createEl('div', { className: 'best-note', text: best.note }),
-          createEl('div', { className: 'best-place', text: `発送場所：${best.place}` }),
-          createEl('div', { className: 'best-actions-row' }, [
-            createEl('a', {
-              className: 'profit-link-btn',
-              text: 'この送料で利益計算 →',
-              attrs: { href: buildProfitCalcUrl(best) }
-            })
-          ])
-        ]),
-        createEl('div', { className: 'best-price-box' }, [
-          createEl('div', {
-            className: 'best-price-label',
-            text: state.includeBox ? '資材費込み実質' : '送料のみ'
-          }),
-          createEl('div', { className: 'best-price', text: formatYen(best.totalCost) }),
-          createEl('div', { className: 'best-breakdown', text: breakdown })
-        ])
-      ])
-    ]);
-
-    elBest.appendChild(card);
-  }
-
   function renderEmptyState(l, w, h, g) {
-    clearEl(elBest);
     clearEl(elSaving);
     elSaving.hidden = true;
 
@@ -538,10 +544,10 @@
 
     const descText =
       sum > 200 || g > 30000
-        ? '3辺合計200cmまたは重量30kgを超えている場合、メルカリの「梱包・発送たのメル便」やYahoo!フリマの「おまかせ配送」（〜450サイズ）をご検討ください。'
-        : '条件に一致する配送方法がありませんでした。サイズや重量、または絞り込み条件を見直してください。';
+        ? '3辺合計200cmまたは重量30kgを超えています。メルカリの「梱包・発送たのメル便」やYahoo!フリマの「おまかせ配送」（〜450サイズ）をご検討ください。'
+        : '条件に一致する配送方法がありませんでした。サイズや絞り込み条件を見直してください。';
 
-    const emptyBox = createEl('div', { className: 'alert-card alert-empty' }, [
+    const emptyBox = createEl('div', { className: 'alert-card alert-empty', attrs: { role: 'status' } }, [
       createEl('p', { className: 'alert-title', text: '条件に合う配送方法が見つかりませんでした' }),
       createEl('p', { className: 'alert-desc', text: descText })
     ]);
@@ -550,7 +556,7 @@
       emptyBox.appendChild(createEl('div', { className: 'recovery-actions' }, actions));
     }
 
-    elBest.appendChild(emptyBox);
+    setStatusAlert(emptyBox);
   }
 
   function renderResultsList(matched, bestCost) {
@@ -569,48 +575,58 @@
           ? `送料${formatYen(m.fee)}＋${m.boxNote}`
           : `送料のみ（${m.boxNote}）`;
 
-      const diffNode =
-        idx === 0
-          ? createEl('span', { className: 'diff-best', text: '最安' })
-          : createEl('span', { className: 'diff-plus', text: `+${formatYen(diff)}` });
+      const metaChildren = [];
+      if (idx === 0) {
+        metaChildren.push(createEl('span', { className: 'badge badge-best-sm', text: '最安' }));
+      }
+      metaChildren.push(
+        createEl('span', { className: `platform-name-tag ${pf.badgeClass}`, text: pf.name })
+      );
+      metaChildren.push(
+        createEl('span', {
+          className: 'result-carrier',
+          text: `${m.carrier}・${m.anon ? '匿名' : '非匿名'}・${m.track ? '追跡あり' : '追跡なし'}`
+        })
+      );
+
+      const priceRowChildren = [];
+      if (idx > 0 && diff > 0) {
+        priceRowChildren.push(
+          createEl('span', { className: 'diff-plus', text: `+${formatYen(diff)}` })
+        );
+      }
+      priceRowChildren.push(
+        createEl('span', {
+          className: `result-price${idx === 0 ? ' is-cheapest-price' : ''}`,
+          text: formatYen(m.totalCost)
+        })
+      );
 
       const item = createEl(
         'article',
         { className: `result-item${idx === 0 ? ' is-cheapest' : ''}` },
         [
           createEl('div', { className: 'result-main' }, [
-            createEl('div', { className: 'result-meta' }, [
-              createEl('span', { className: `tag ${pf.badgeClass}`, text: pf.name }),
-              createEl('span', { className: 'result-carrier', text: m.carrier }),
-              createEl('span', {
-                className: `tag ${m.anon ? 'tag-anon' : 'tag-nonanon'}`,
-                text: m.anon ? '匿名' : '非匿名'
-              }),
-              createEl('span', {
-                className: `tag ${m.track ? 'tag-track' : 'tag-notrack'}`,
-                text: m.track ? '追跡あり' : '追跡なし'
-              })
+            createEl('div', { className: 'result-meta' }, metaChildren),
+            createEl('div', { className: 'result-title-price-row' }, [
+              createEl('div', { className: 'result-name', text: m.name }),
+              createEl('div', { className: 'result-price-row' }, priceRowChildren)
             ]),
-            createEl('div', { className: 'result-name', text: m.name }),
             createEl('div', {
               className: 'result-note',
               text: `${m.note} ／ 発送：${m.place}`
-            })
-          ]),
-          createEl('div', { className: 'result-price-col' }, [
-            createEl('div', { className: 'result-price-row' }, [
-              diffNode,
-              createEl('span', { className: 'result-price', text: formatYen(m.totalCost) })
-            ]),
-            createEl('div', { className: 'result-breakdown', text: boxText }),
-            createEl('a', {
-              className: 'result-profit-link',
-              text: '利益計算 →',
-              attrs: {
-                href: buildProfitCalcUrl(m),
-                'aria-label': `${PLATFORMS[m.platform].name} ${m.name}の送料で利益・売価逆算する`
-              }
-            })
+            }),
+            createEl('div', { className: 'result-foot-row' }, [
+              createEl('span', { className: 'result-breakdown', text: boxText }),
+              createEl('a', {
+                className: 'result-profit-link',
+                text: '利益計算 →',
+                attrs: {
+                  href: buildProfitCalcUrl(m),
+                  'aria-label': `${pf.name} ${m.name}の送料で利益・売価逆算する`
+                }
+              })
+            ])
           ])
         ]
       );
@@ -641,16 +657,36 @@
     }
   }
 
-  function renderMobileStickyBar(status, best, hitCount) {
+  function applyStickyBarVisibility(visible) {
+    if (!elMobileStickyBar) return;
+    elMobileStickyBar.classList.toggle('is-hidden', !visible);
+    elMobileStickyBar.classList.toggle('is-advanced-open', isAdvancedOpen);
+    elMobileStickyBar.setAttribute('aria-hidden', String(!visible));
+    const btn = elMobileStickyBar.querySelector
+      ? elMobileStickyBar.querySelector('.sticky-bar-btn')
+      : null;
+    if (btn) {
+      btn.tabIndex = visible ? 0 : -1;
+    }
+  }
+
+  function renderMobileStickyBar(status, best, hitCount, runnerUp) {
     if (!elMobileStickyBar) return;
     clearEl(elMobileStickyBar);
+    const isWarning = status === 'invalid' || status === 'empty';
+    elMobileStickyBar.classList.toggle('is-deficit', isWarning);
 
     const info = createEl('div', { className: 'sticky-bar-info' });
     if (status === 'invalid') {
-      info.appendChild(createEl('div', { className: 'sticky-bar-label', text: '最安判定' }));
       info.appendChild(
         createEl('div', {
-          className: 'sticky-bar-value sticky-bar-error',
+          className: 'sticky-bar-label sticky-bar-label-deficit',
+          text: '入力値エラー'
+        })
+      );
+      info.appendChild(
+        createEl('div', {
+          className: 'sticky-bar-error',
           text: 'サイズ・重さの入力値を確認してください'
         })
       );
@@ -658,65 +694,88 @@
         className: 'sticky-bar-btn',
         text: '入力欄へ',
         attrs: { type: 'button' },
-        onClick: () => {
-          if (elLength && typeof elLength.scrollIntoView === 'function') {
-            elLength.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-        }
+        onClick: () => scrollToElementAccessible(elLength, elLength)
       });
       elMobileStickyBar.appendChild(info);
       elMobileStickyBar.appendChild(btn);
+      applyStickyBarVisibility(shouldShowStickyBar());
       return;
     }
 
     if (status === 'empty' || !best) {
-      info.appendChild(createEl('div', { className: 'sticky-bar-label', text: '該当なし（0件）' }));
       info.appendChild(
         createEl('div', {
-          className: 'sticky-bar-value sticky-bar-error',
+          className: 'sticky-bar-label sticky-bar-label-deficit',
+          text: '該当なし（0件）'
+        })
+      );
+      info.appendChild(
+        createEl('div', {
+          className: 'sticky-bar-error',
           text: '規格内の配送方法がありません'
         })
       );
       const btn = createEl('button', {
         className: 'sticky-bar-btn',
-        text: '詳細を見る',
+        text: '条件を見る',
         attrs: { type: 'button' },
-        onClick: () => {
-          if (elBest && typeof elBest.scrollIntoView === 'function') {
-            elBest.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }
+        onClick: () => scrollToElementAccessible(elBest, elLength)
       });
       elMobileStickyBar.appendChild(info);
       elMobileStickyBar.appendChild(btn);
+      applyStickyBarVisibility(shouldShowStickyBar());
       return;
     }
 
-    const pInfo = PLATFORMS[best.platform];
-    info.appendChild(
-      createEl('div', {
-        className: 'sticky-bar-label',
-        text: `最安：${pInfo.shortName || pInfo.name} / ${best.name}`
+    const labelLine = createEl('div', { className: 'sticky-bar-label' }, [
+      createEl('span', {
+        className: 'sticky-bar-platform',
+        text: getShortPlatformName(best.platform)
+      }),
+      createEl('span', { text: best.name })
+    ]);
+
+    const valueRow = createEl('div', { className: 'sticky-bar-value-row' }, [
+      createEl('span', { className: 'sticky-bar-value', text: formatYen(best.totalCost) }),
+      createEl('span', {
+        className: 'sticky-bar-subcount',
+        text: `（他${Math.max(0, hitCount - 1)}件）`
       })
-    );
-    info.appendChild(
-      createEl('div', {
-        className: 'sticky-bar-value',
-        text: `${formatYen(best.totalCost)}（他${Math.max(0, hitCount - 1)}件）`
-      })
-    );
+    ]);
+
+    info.appendChild(labelLine);
+    info.appendChild(valueRow);
+
+    if (runnerUp) {
+      info.appendChild(
+        createEl('div', {
+          className: 'sticky-bar-runnerup',
+          text: `2位：${getShortPlatformName(runnerUp.platform)} ${runnerUp.name} ${formatYen(runnerUp.totalCost)}`
+        })
+      );
+    }
+
     const btn = createEl('button', {
       className: 'sticky-bar-btn',
-      text: '結果を見る',
+      text: '配送方法を見る ↓',
       attrs: { type: 'button' },
-      onClick: () => {
-        if (elBest && typeof elBest.scrollIntoView === 'function') {
-          elBest.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
+      onClick: () => scrollToElementAccessible(elResultsSection || elList, elResultsHeading)
     });
     elMobileStickyBar.appendChild(info);
     elMobileStickyBar.appendChild(btn);
+    applyStickyBarVisibility(shouldShowStickyBar());
+  }
+
+  function updateAdvancedSummaryMeta() {
+    if (!elAdvancedSummaryMeta) return;
+    const parts = [
+      state.includeBox ? '資材込' : '送料のみ',
+      state.anonOnly ? '匿名のみ' : '非匿名含む'
+    ];
+    if (state.includeEco) {
+      parts.push('エコ便込');
+    }
+    elAdvancedSummaryMeta.textContent = parts.join('・');
   }
 
   function render() {
@@ -731,6 +790,7 @@
     elWeight.setAttribute('aria-invalid', g === null ? 'true' : 'false');
 
     syncPressedStates(l, w, h, g);
+    updateAdvancedSummaryMeta();
 
     if (l === null || w === null || h === null || g === null) {
       state.lastBest = null;
@@ -739,20 +799,21 @@
       elCount.textContent = '(0件)';
       elCopyBtn.disabled = true;
 
-      clearEl(elBest);
       clearEl(elSaving);
       elSaving.hidden = true;
       clearEl(elList);
       clearEl(elShowMoreWrap);
 
-      elBest.appendChild(
-        createEl('div', {
-          className: 'alert-card alert-warning',
-          attrs: { role: 'alert' },
-          text: '縦・横・厚さ（0.1〜200cm）、重さ（1〜30,000g）に正しい数値を入力してください。'
-        })
+      setStatusAlert(
+        createEl('div', { className: 'alert-card alert-warning', attrs: { role: 'alert' } }, [
+          createEl('p', { className: 'alert-title', text: '入力値を確認してください' }),
+          createEl('p', {
+            className: 'alert-desc',
+            text: '縦・横・厚さ（0.1〜200cm）、重さ（1〜30,000g）に正しい数値を入力してください。'
+          })
+        ])
       );
-      renderMobileStickyBar('invalid', null, 0);
+      renderMobileStickyBar('invalid', null, 0, null);
       return;
     }
 
@@ -777,7 +838,7 @@
       clearEl(elList);
       clearEl(elShowMoreWrap);
       renderEmptyState(l, w, h, g);
-      renderMobileStickyBar('empty', null, 0);
+      renderMobileStickyBar('empty', null, 0, null);
       return;
     }
 
@@ -785,11 +846,11 @@
     state.lastBest = best;
     elCopyBtn.disabled = false;
 
-    renderBestCard(best);
+    setStatusAlert(null);
     const advices = findSavingAdvices(l, w, h, g, best.totalCost);
     renderSavingBanner(advices);
     renderResultsList(matched, best.totalCost);
-    renderMobileStickyBar('ok', best, matched.length);
+    renderMobileStickyBar('ok', best, matched.length, matched[1] || null);
   }
 
   // --- Toast & Clipboard ---
@@ -880,13 +941,20 @@
     [elHeight, 'height'],
     [elWeight, 'weight']
   ].forEach(([el, key]) => {
-    el.addEventListener('focus', (e) => {
-      if (typeof e.target.select === 'function') {
-        e.target.select();
+    el.addEventListener('focus', () => {
+      if (typeof el.select === 'function') {
+        setTimeout(() => {
+          if (typeof el.select === 'function') el.select();
+        }, 0);
+      }
+    });
+    el.addEventListener('mouseup', (e) => {
+      if (e && typeof e.preventDefault === 'function') {
+        e.preventDefault();
       }
     });
     el.addEventListener('input', () => {
-      state[key] = el.value;
+      state[key] = normalizeNumberInput(el.value);
       state.showAllResults = false;
       persistPreferences();
       render();
@@ -924,7 +992,6 @@
     const nextExpanded = !isExpanded;
     elToggleTableBtn.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
     elRateTablePanel.hidden = !nextExpanded;
-    elToggleTableIcon.textContent = nextExpanded ? '－' : '＋';
   });
 
   faqButtons.forEach((btn) => {
@@ -936,10 +1003,43 @@
       const nextExpanded = !isExpanded;
       btn.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
       panel.hidden = !nextExpanded;
-      const icon = btn.querySelector('.accordion-icon');
-      if (icon) icon.textContent = nextExpanded ? '－' : '＋';
     });
   });
+
+  if (elAdvancedOptions) {
+    elAdvancedOptions.addEventListener('toggle', () => {
+      isAdvancedOpen = Boolean(elAdvancedOptions.open);
+      applyStickyBarVisibility(shouldShowStickyBar());
+    });
+  }
+
+  if (elCloseAdvancedBtn && elAdvancedOptions) {
+    elCloseAdvancedBtn.addEventListener('click', () => {
+      elAdvancedOptions.open = false;
+      isAdvancedOpen = false;
+      applyStickyBarVisibility(shouldShowStickyBar());
+      const summaryEl = elAdvancedOptions.querySelector
+        ? elAdvancedOptions.querySelector('.advanced-summary')
+        : null;
+      if (summaryEl && typeof summaryEl.focus === 'function') {
+        summaryEl.focus();
+      }
+    });
+  }
+
+  if (elMobileStickyBar && typeof window.IntersectionObserver === 'function') {
+    const observeTarget = elResultsSection || elList;
+    const observer = new window.IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          isResultsVisible = Boolean(entry.isIntersecting);
+          applyStickyBarVisibility(shouldShowStickyBar());
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(observeTarget);
+  }
 
   elCopyBtn.addEventListener('click', () => {
     if (!state.lastBest) {

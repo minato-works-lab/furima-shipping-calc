@@ -8,7 +8,7 @@
     gtag('js', new Date());
   </script>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="google-site-verification" content="q5-9e9ZIeL9qII5chOtDqOf5WzGTGsuzAVTVW-B_Khg" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: https://hbb.afl.rakuten.co.jp https://thumbnail.image.rakuten.co.jp https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'none';" />
@@ -116,38 +116,30 @@
   <!-- Header -->
   <header class="site-header">
     <div class="container header-inner">
-      <div class="header-top">
-        <div class="brand-group" id="top">
-          <a href="https://minato-works-lab.github.io/" class="brand-mark-link" aria-label="Minato Works ポータルへ移動">
-            <span class="brand-mark" aria-hidden="true">M</span>
-          </a>
-          <div class="brand-text">
-            <a href="https://minato-works-lab.github.io/" class="brand-kicker-link">Minato Works</a>
-            <h1 class="site-title"><a href="#top" class="site-title-link">フリマ送料 最安シミュレーター</a></h1>
-          </div>
+      <div class="brand-group" id="top">
+        <a href="https://minato-works-lab.github.io/" class="brand-mark-link" aria-label="Minato Works ポータルへ移動">
+          <span class="brand-mark" aria-hidden="true">M</span>
+        </a>
+        <div class="brand-text">
+          <a href="https://minato-works-lab.github.io/" class="brand-kicker-link">Minato Works</a>
+          <h1 class="site-title"><a href="#top" class="site-title-link">フリマ送料 最安シミュレーター</a></h1>
         </div>
-        <span class="verified-badge">
-          <span class="verified-dot" aria-hidden="true"></span>
-          2026/12/03 確認済
-        </span>
       </div>
-      <nav class="header-nav" aria-label="ページ内およびツールナビゲーション">
+      <nav class="header-nav" aria-label="ツールナビゲーション">
         <a href="https://minato-works-lab.github.io/furima-profit-calc/" class="nav-chip nav-chip-sister">利益・売価逆算へ →</a>
-        <a href="#rate-table-section" class="nav-chip">料金早見表</a>
-        <a href="#faq-section" class="nav-chip">よくある質問</a>
-        <a href="#pr-section" class="nav-chip">梱包グッズ</a>
         <a href="https://minato-works-lab.github.io/" class="nav-chip">全ツール一覧</a>
       </nav>
     </div>
   </header>
 
   <main class="container main-content">
+    <p class="tool-premise">縦・横・厚さ・重さから3社の最安送料（専用資材費込）を自動判定（端末内計算）</p>
     <div class="workspace-grid">
     <!-- Input Card -->
-    <section class="card input-card" aria-label="荷物条件の入力">
+    <section class="input-card" aria-label="荷物条件の入力">
       <!-- Platform Tabs -->
       <fieldset class="field-group">
-        <legend class="group-label">比較するフリマアプリ</legend>
+        <legend class="sr-only">比較するフリマアプリ</legend>
         <div id="platform-tabs" class="platform-tabs">
           <button type="button" data-platform="all" class="platform-btn tab-active" aria-pressed="true">すべて比較</button>
           <button type="button" data-platform="mercari" class="platform-btn" aria-pressed="false">メルカリ</button>
@@ -156,46 +148,38 @@
         </div>
       </fieldset>
 
-      <!-- Quick Presets -->
-      <fieldset class="field-group">
-        <div class="group-header">
-          <legend class="group-label">よくある荷物から選ぶ（ワンタップ入力）</legend>
-          <button id="reset-btn" type="button" class="reset-btn">リセット</button>
-        </div>
-        <div id="preset-buttons" class="preset-list">
-          <button type="button" data-preset="card" class="preset-btn" aria-pressed="false">トレカ・アクセ</button>
-          <button type="button" data-preset="book" class="preset-btn" aria-pressed="false">文庫本・コミック</button>
-          <button type="button" data-preset="shirt" class="preset-btn" aria-pressed="false">薄手の服・Tシャツ</button>
-          <button type="button" data-preset="cosme" class="preset-btn" aria-pressed="false">コスメ・小型雑貨</button>
-          <button type="button" data-preset="shoes" class="preset-btn" aria-pressed="false">スニーカー・厚手の服</button>
-          <button type="button" data-preset="large" class="preset-btn" aria-pressed="false">小型家電・大きめ荷物</button>
-        </div>
-      </fieldset>
-
       <!-- Dimension & Weight Inputs -->
       <fieldset class="field-group">
-        <legend class="group-label">荷物のサイズ・重さを入力</legend>
+        <div class="group-header">
+          <legend class="group-label">荷物のサイズ・重さ</legend>
+          <button id="reset-btn" type="button" class="reset-btn">リセット</button>
+        </div>
         <div class="dim-grid">
           <div class="dim-box">
             <label for="input-length" class="dim-label">縦（cm）</label>
-            <input id="input-length" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" value="20" class="dim-input" aria-invalid="false" />
+            <input id="input-length" type="text" inputmode="decimal" value="20" class="dim-input" aria-invalid="false" />
           </div>
           <div class="dim-box">
             <label for="input-width" class="dim-label">横（cm）</label>
-            <input id="input-width" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" value="15" class="dim-input" aria-invalid="false" />
+            <input id="input-width" type="text" inputmode="decimal" value="15" class="dim-input" aria-invalid="false" />
           </div>
           <div class="dim-box">
             <label for="input-height" class="dim-label">厚さ・高さ（cm）</label>
-            <input id="input-height" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" value="2.5" class="dim-input" aria-invalid="false" />
+            <input id="input-height" type="text" inputmode="decimal" value="2.5" class="dim-input" aria-invalid="false" />
           </div>
           <div class="dim-box">
             <label for="input-weight" class="dim-label">重さ（g）</label>
-            <input id="input-weight" type="number" inputmode="numeric" min="1" max="30000" step="10" value="250" class="dim-input" aria-invalid="false" />
+            <input id="input-weight" type="text" inputmode="numeric" pattern="[0-9]*" value="250" class="dim-input" aria-invalid="false" />
           </div>
         </div>
 
+        <div class="dim-summary">
+          3辺合計：<strong id="dim-sum">37.5</strong> cm ／
+          重さ：<strong id="weight-kg">0.25</strong> kg
+        </div>
+
         <div class="thickness-quick-wrap" role="group" aria-label="厚さのワンタップ補助ボタン">
-          <span class="thickness-quick-label">厚さクイック設定：</span>
+          <span class="thickness-quick-label">厚さクイック：</span>
           <div class="thickness-chips">
             <button type="button" data-thickness="1" class="thickness-btn" aria-pressed="false" aria-label="厚さを1cmに設定">1cm</button>
             <button type="button" data-thickness="2" class="thickness-btn" aria-pressed="false" aria-label="厚さを2cmに設定">2cm</button>
@@ -206,50 +190,82 @@
         </div>
       </fieldset>
 
-      <!-- Summary bar & Options -->
-      <div class="options-bar">
-        <div class="dim-summary">
-          3辺合計：<strong id="dim-sum">37.5</strong> cm ／
-          重さ：<strong id="weight-kg">0.25</strong> kg
+      <!-- Collapsible Presets & Filters (Collapsed by default for Result-First viewport) -->
+      <details id="advanced-options" class="advanced-options">
+        <summary class="advanced-summary">
+          <span class="advanced-summary-title">プリセット・絞り込み条件</span>
+          <span id="advanced-summary-meta" class="advanced-summary-meta">資材込・匿名のみ</span>
+        </summary>
+        <div class="advanced-body">
+          <!-- Quick Presets -->
+          <fieldset class="field-group">
+            <legend class="group-label">よくある荷物から選ぶ（ワンタップ入力）</legend>
+            <div id="preset-buttons" class="preset-list">
+              <button type="button" data-preset="card" class="preset-btn" aria-pressed="false">トレカ・アクセ</button>
+              <button type="button" data-preset="book" class="preset-btn" aria-pressed="false">文庫本・コミック</button>
+              <button type="button" data-preset="shirt" class="preset-btn" aria-pressed="false">薄手の服・Tシャツ</button>
+              <button type="button" data-preset="cosme" class="preset-btn" aria-pressed="false">コスメ・小型雑貨</button>
+              <button type="button" data-preset="shoes" class="preset-btn" aria-pressed="false">スニーカー・厚手の服</button>
+              <button type="button" data-preset="large" class="preset-btn" aria-pressed="false">小型家電・大きめ荷物</button>
+            </div>
+          </fieldset>
+
+          <!-- Options -->
+          <div class="options-bar">
+            <div class="toggles-wrap">
+              <label class="toggle-pill" for="opt-include-box">
+                <input id="opt-include-box" type="checkbox" checked class="toggle-input" />
+                <span class="toggle-switch" aria-hidden="true"></span>
+                <span class="toggle-text-group">
+                  <span class="toggle-title">専用資材費込みで比較</span>
+                  <span class="toggle-help">専用BOX・封筒代を送料に加算して比較</span>
+                </span>
+              </label>
+              <label class="toggle-pill" for="opt-anon-only">
+                <input id="opt-anon-only" type="checkbox" checked class="toggle-input" />
+                <span class="toggle-switch" aria-hidden="true"></span>
+                <span class="toggle-text-group">
+                  <span class="toggle-title">匿名配送のみ</span>
+                  <span class="toggle-help">OFFにすると定形外・クリックポストも表示</span>
+                </span>
+              </label>
+              <label class="toggle-pill" for="opt-include-eco">
+                <input id="opt-include-eco" type="checkbox" class="toggle-input" />
+                <span class="toggle-switch" aria-hidden="true"></span>
+                <span class="toggle-text-group">
+                  <span class="toggle-title">エコメルカリ便を含む</span>
+                  <span class="toggle-help">対象エリア内の一律730円配送を比較対象に</span>
+                </span>
+              </label>
+              <label class="toggle-pill" for="opt-save-prefs">
+                <input id="opt-save-prefs" type="checkbox" class="toggle-input" />
+                <span class="toggle-switch" aria-hidden="true"></span>
+                <span class="toggle-text-group">
+                  <span class="toggle-title">入力条件を保存する</span>
+                  <span class="toggle-help">この端末内に保存（外部送信なし）</span>
+                </span>
+              </label>
+            </div>
+          </div>
+          <button id="close-advanced-btn" type="button" class="advanced-close-btn">条件を閉じる</button>
         </div>
-        <div class="toggles-wrap">
-          <label class="toggle-pill" for="opt-include-box">
-            <input id="opt-include-box" type="checkbox" checked class="toggle-input" />
-            <span class="toggle-switch" aria-hidden="true"></span>
-            <span>専用資材費込みで比較</span>
-          </label>
-          <label class="toggle-pill" for="opt-anon-only">
-            <input id="opt-anon-only" type="checkbox" checked class="toggle-input" />
-            <span class="toggle-switch" aria-hidden="true"></span>
-            <span>匿名配送のみ</span>
-          </label>
-          <label class="toggle-pill" for="opt-include-eco">
-            <input id="opt-include-eco" type="checkbox" class="toggle-input" />
-            <span class="toggle-switch" aria-hidden="true"></span>
-            <span>エコメルカリ便を含む</span>
-          </label>
-          <label class="toggle-pill" for="opt-save-prefs">
-            <input id="opt-save-prefs" type="checkbox" class="toggle-input" />
-            <span class="toggle-switch" aria-hidden="true"></span>
-            <span>入力条件を保存する</span>
-          </label>
-        </div>
-      </div>
+      </details>
     </section>
 
     <div class="workspace-results">
-    <!-- Best Match Highlight & Saving Advice -->
-    <section class="best-section" aria-label="最安判定結果">
-      <div id="best-result-container" aria-live="polite" aria-atomic="true"></div>
-      <div id="saving-advice-container" aria-live="polite" hidden></div>
-    </section>
+    <!-- Status Slot (Invalid / Empty state only) & Saving Advice -->
+    <div id="best-result-container" class="status-slot is-empty" aria-live="polite" aria-atomic="true"></div>
+    <div id="saving-advice-container" class="saving-slot" aria-live="polite" hidden></div>
 
     <!-- Ranked List -->
-    <section class="list-section" aria-label="発送できる配送方法一覧">
+    <section id="results-section" class="list-section" aria-label="発送できる配送方法一覧">
       <div class="section-header-bar">
-        <h2 class="section-heading">
-          発送できる配送方法一覧 <span id="match-count" class="match-count"></span>
-        </h2>
+        <div class="section-heading-group">
+          <h2 id="results-heading" class="section-heading" tabindex="-1">
+            配送方法一覧 <span id="match-count" class="match-count"></span>
+          </h2>
+          <span class="section-order-note">実質送料が安い順</span>
+        </div>
         <button id="copy-result-btn" type="button" class="copy-btn">最安結果をコピー</button>
       </div>
       <div id="results-list" class="results-list"></div>
@@ -259,14 +275,14 @@
     </div>
 
     <!-- Reference Rate Table Toggle -->
-    <section id="rate-table-section" class="accordion-card">
+    <section id="rate-table-section" class="content-section accordion-section">
       <h2 class="accordion-heading">
         <button id="toggle-table-btn" type="button" class="accordion-trigger" aria-expanded="false" aria-controls="rate-table-panel">
           <span class="accordion-heading-text">
             <span class="accordion-title">主要3社の匿名配送 料金早見表（2026年12月確認）</span>
             <span class="accordion-subtitle">メルカリ・楽天ラクマ・Yahoo!フリマの送料＋専用資材費を一覧で確認</span>
           </span>
-          <span id="toggle-table-icon" class="accordion-icon" aria-hidden="true">＋</span>
+          <span id="toggle-table-icon" class="chevron-icon" aria-hidden="true"></span>
         </button>
       </h2>
       <div id="rate-table-panel" class="table-panel" hidden>
@@ -340,13 +356,13 @@
     </section>
 
     <!-- Practical FAQ Accordion -->
-    <section id="faq-section" class="card faq-section">
+    <section id="faq-section" class="content-section faq-section">
       <h2 class="section-heading">フリマ発送のよくある質問（FAQ）</h2>
       <div class="faq-list">
         <div class="faq-item">
           <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-1">
             <span>「専用資材費込みで比較」をONにすると何が変わりますか？</span>
-            <span class="accordion-icon" aria-hidden="true">＋</span>
+            <span class="chevron-icon" aria-hidden="true"></span>
           </button>
           <div id="faq-panel-1" class="faq-panel" hidden>
             <p>ゆうパケットポストmini（封筒20円）、ゆうパケットポスト（シール5円／専用箱65円）、ゆうパケットプラス（専用箱65円）、宅急便コンパクト（専用BOX70円）などの専用資材費を送料に加算した実質総額で最安値を比較します。</p>
@@ -355,7 +371,7 @@
         <div class="faq-item">
           <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-2">
             <span>ネコポスとゆうパケットポストはどちらがお得ですか？</span>
-            <span class="accordion-icon" aria-hidden="true">＋</span>
+            <span class="chevron-icon" aria-hidden="true"></span>
           </button>
           <div id="faq-panel-2" class="faq-panel" hidden>
             <p>重さが1kg超〜2kg以内の場合や郵便ポストから手軽に発送したい場合はゆうパケットポスト（シール5円込み）が有利です。メルカリで1kg以内かつ自前の封筒を使う場合はネコポス（210円）が最安クラスになります。</p>
@@ -364,7 +380,7 @@
         <div class="faq-item">
           <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-3">
             <span>厚さ3cmを少し超えた場合、どの配送方法が安いですか？</span>
-            <span class="accordion-icon" aria-hidden="true">＋</span>
+            <span class="chevron-icon" aria-hidden="true"></span>
           </button>
           <div id="faq-panel-3" class="faq-panel" hidden>
             <p>厚さ4.7cm以内（24.7×19.3cm以内）なら宅急便コンパクト、厚さ7cm以内（24×17cm以内・2kgまで）ならゆうパケットプラスが445円〜520円（専用箱込み）で送れます。60サイズ以上になる前に専用箱系の利用が節約のポイントです。</p>
@@ -373,7 +389,7 @@
         <div class="faq-item">
           <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-4">
             <span>エコメルカリ便はどのような条件で利用できますか？</span>
-            <span class="accordion-icon" aria-hidden="true">＋</span>
+            <span class="chevron-icon" aria-hidden="true"></span>
           </button>
           <div id="faq-panel-4" class="faq-panel" hidden>
             <p>対象エリア内での取引かつ、購入者が購入手続き時に「エコメルカリ便での受取を許可」している場合に選択できます。60〜160サイズ（最大10kg）を一律730円で発送できますが、スマリボックス・PUDO投函時は100サイズまでが上限となります。</p>
@@ -382,7 +398,7 @@
         <div class="faq-item">
           <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-5">
             <span>匿名配送にこだわらない場合、さらに安く送れますか？</span>
-            <span class="accordion-icon" aria-hidden="true">＋</span>
+            <span class="chevron-icon" aria-hidden="true"></span>
           </button>
           <div id="faq-panel-5" class="faq-panel" hidden>
             <p>はい。「匿名配送のみ」トグルをOFFにすると、定形郵便（110円・50g以内）、定形外郵便 規格内（140円〜）、クリックポスト（185円・追跡あり）などの非匿名配送も含めて最安候補を比較できます。</p>
@@ -391,7 +407,7 @@
         <div class="faq-item">
           <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-6">
             <span>入力したサイズや条件は保存されますか？</span>
-            <span class="accordion-icon" aria-hidden="true">＋</span>
+            <span class="chevron-icon" aria-hidden="true"></span>
           </button>
           <div id="faq-panel-6" class="faq-panel" hidden>
             <p>初期設定では保存されません。「入力条件を保存する」トグルをONにした場合のみ、お使いのブラウザ（localStorage）にサイズ・重さ・フィルタ設定を保存します。個人情報は一切保存されず、OFFに戻すと即座に削除されます。</p>
@@ -401,7 +417,7 @@
     </section>
 
     <!-- Packaging & Measuring Essentials (Affiliate / PR) -->
-    <section id="pr-section" class="card pr-section">
+    <section id="pr-section" class="content-section pr-section">
       <div class="pr-header">
         <h2 class="section-heading">サイズオーバー防止・発送をラクにする定番アイテム</h2>
         <span class="pr-badge">PR</span>
@@ -453,66 +469,76 @@
             <a href="https://a.r10.to/h5BbNa" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-rakuten">楽天で見る</a>
           </div>
         </div>
-        <div class="pr-card">
-          <div class="pr-card-main">
-            <a href="https://hb.afl.rakuten.co.jp/ichiba/5a507638.1b6c4137.5a507639.836d85b9/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fartm-opp%2F10000055%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="nofollow sponsored noopener" class="pr-thumb-link">
-              <img src="https://hbb.afl.rakuten.co.jp/hgb/5a507638.1b6c4137.5a507639.836d85b9/?me_id=1322291&item_id=10000195&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_gold%2Fartm-opp%2Fimg%2FA4T%2FA4T100F.jpg%3F_ex%3D240x240&s=240x240&t=picttext" alt="アート・エム 国産テープ付 透明OPP袋 A4（100枚）の商品画像" class="pr-thumb" loading="lazy" width="96" height="96" />
-            </a>
-            <div class="pr-info">
-              <div class="pr-title">アート・エム 国産テープ付 透明OPP袋 A4（100枚）</div>
-              <p class="pr-desc">水濡れ対策の定番。テープ付きで梱包が手早く、本・衣類・雑貨の見た目をきれいに保てます。</p>
-            </div>
-          </div>
-          <div class="pr-actions">
-            <a href="https://link.amazon/B0hsQRxtc" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-amazon">Amazonで見る</a>
-            <a href="https://a.r10.to/h5a0TH" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-rakuten">楽天で見る</a>
-          </div>
-        </div>
-        <div class="pr-card">
-          <div class="pr-card-main">
-            <a href="https://hb.afl.rakuten.co.jp/ichiba/5a508143.493f2f2e.5a508144.dbae426c/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fhakuei2%2Fb08sqh4l3f%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="nofollow sponsored noopener" class="pr-thumb-link">
-              <img src="https://hbb.afl.rakuten.co.jp/hgb/5a508143.493f2f2e.5a508144.dbae426c/?me_id=1432198&item_id=10019233&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fhakuei2%2Fcabinet%2Fraku999_0129%2Fb08sqh4l3f00.jpg%3F_ex%3D240x240&s=240x240&t=picttext" alt="KAMMAK 宅配ビニール袋 A4サイズ（100枚入り）の商品画像" class="pr-thumb" loading="lazy" width="96" height="96" />
-            </a>
-            <div class="pr-info">
-              <div class="pr-title">KAMMAK 宅配ビニール袋 A4サイズ（100枚入り）</div>
-              <p class="pr-desc">幅250×深さ325＋フタ50mm。中身が透けにくく防水性も高いので、そのまま外装袋として発送できます。</p>
-            </div>
-          </div>
-          <div class="pr-actions">
-            <a href="https://link.amazon/B0icImm92" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-amazon">Amazonで見る</a>
-            <a href="https://a.r10.to/hY0LQs" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-rakuten">楽天で見る</a>
-          </div>
-        </div>
       </div>
+
+      <details class="pr-more-details">
+        <summary class="pr-more-summary">その他の定番梱包グッズを見る（2点）</summary>
+        <div class="pr-grid pr-grid-more">
+          <div class="pr-card">
+            <div class="pr-card-main">
+              <a href="https://hb.afl.rakuten.co.jp/ichiba/5a507638.1b6c4137.5a507639.836d85b9/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fartm-opp%2F10000055%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="nofollow sponsored noopener" class="pr-thumb-link">
+                <img src="https://hbb.afl.rakuten.co.jp/hgb/5a507638.1b6c4137.5a507639.836d85b9/?me_id=1322291&item_id=10000195&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_gold%2Fartm-opp%2Fimg%2FA4T%2FA4T100F.jpg%3F_ex%3D240x240&s=240x240&t=picttext" alt="アート・エム 国産テープ付 透明OPP袋 A4（100枚）の商品画像" class="pr-thumb" loading="lazy" width="96" height="96" />
+              </a>
+              <div class="pr-info">
+                <div class="pr-title">アート・エム 国産テープ付 透明OPP袋 A4（100枚）</div>
+                <p class="pr-desc">水濡れ対策の定番。テープ付きで梱包が手早く、本・衣類・雑貨の見た目をきれいに保てます。</p>
+              </div>
+            </div>
+            <div class="pr-actions">
+              <a href="https://link.amazon/B0hsQRxtc" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-amazon">Amazonで見る</a>
+              <a href="https://a.r10.to/h5a0TH" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-rakuten">楽天で見る</a>
+            </div>
+          </div>
+          <div class="pr-card">
+            <div class="pr-card-main">
+              <a href="https://hb.afl.rakuten.co.jp/ichiba/5a508143.493f2f2e.5a508144.dbae426c/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fhakuei2%2Fb08sqh4l3f%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D" target="_blank" rel="nofollow sponsored noopener" class="pr-thumb-link">
+                <img src="https://hbb.afl.rakuten.co.jp/hgb/5a508143.493f2f2e.5a508144.dbae426c/?me_id=1432198&item_id=10019233&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fhakuei2%2Fcabinet%2Fraku999_0129%2Fb08sqh4l3f00.jpg%3F_ex%3D240x240&s=240x240&t=picttext" alt="KAMMAK 宅配ビニール袋 A4サイズ（100枚入り）の商品画像" class="pr-thumb" loading="lazy" width="96" height="96" />
+              </a>
+              <div class="pr-info">
+                <div class="pr-title">KAMMAK 宅配ビニール袋 A4サイズ（100枚入り）</div>
+                <p class="pr-desc">幅250×深さ325＋フタ50mm。中身が透けにくく防水性も高いので、そのまま外装袋として発送できます。</p>
+              </div>
+            </div>
+            <div class="pr-actions">
+              <a href="https://link.amazon/B0icImm92" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-amazon">Amazonで見る</a>
+              <a href="https://a.r10.to/hY0LQs" target="_blank" rel="noopener noreferrer sponsored" class="pr-btn pr-btn-rakuten">楽天で見る</a>
+            </div>
+          </div>
+        </div>
+      </details>
     </section>
   </main>
 
   <!-- Mobile Sticky Summary Bar -->
-  <div id="mobile-sticky-bar" class="mobile-sticky-bar" aria-live="polite"></div>
+  <div id="mobile-sticky-bar" class="mobile-sticky-bar is-hidden" aria-hidden="true" aria-live="polite"></div>
 
   <!-- Footer & Sources -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div class="footer-sources">
-        <span class="footer-sources-label">公式料金出典：</span>
-        <a href="https://jp-news.mercari.com/contents/1882" target="_blank" rel="noopener noreferrer" class="footer-link">メルカリ送料一覧</a>
-        <a href="https://help.jp.mercari.com/guide/articles/177/" target="_blank" rel="noopener noreferrer" class="footer-link">ゆうゆうメルカリ便（ゆうパック）</a>
-        <a href="https://help.jp.mercari.com/guide/articles/1487/" target="_blank" rel="noopener noreferrer" class="footer-link">エコメルカリ便</a>
-        <a href="https://faq.fril.jp/hc/ja/articles/39120692440589-%E3%81%8B%E3%82%93%E3%81%9F%E3%82%93%E3%83%A9%E3%82%AF%E3%83%9E%E3%83%91%E3%83%83%E3%82%AF-%E6%97%A5%E6%9C%AC%E9%83%B5%E4%BE%BF-%E3%81%AE%E3%81%94%E5%88%A9%E7%94%A8%E6%96%B9%E6%B3%95" target="_blank" rel="noopener noreferrer" class="footer-link">かんたんラクマパック（日本郵便）</a>
-        <a href="https://faq.fril.jp/hc/ja/articles/39120722011405-%E3%81%8B%E3%82%93%E3%81%9F%E3%82%93%E3%83%A9%E3%82%AF%E3%83%9E%E3%83%91%E3%83%83%E3%82%AF-%E3%83%A4%E3%83%9E%E3%83%88%E9%81%8B%E8%BC%B8-%E3%81%AE%E3%81%94%E5%88%A9%E7%94%A8%E6%96%B9%E6%B3%95" target="_blank" rel="noopener noreferrer" class="footer-link">かんたんラクマパック（ヤマト）</a>
-        <a href="https://paypayfleamarket.yahoo.co.jp/contents/shipping" target="_blank" rel="noopener noreferrer" class="footer-link">Yahoo!フリマ配送ガイド</a>
-        <a href="https://auctions.yahoo.co.jp/guide/deliver/" target="_blank" rel="noopener noreferrer" class="footer-link">おてがる配送公式</a>
+      <div class="footer-group footer-sources">
+        <span class="footer-sources-label">公式料金出典</span>
+        <div class="footer-links-row">
+          <a href="https://jp-news.mercari.com/contents/1882" target="_blank" rel="noopener noreferrer" class="footer-link">メルカリ送料一覧</a>
+          <a href="https://help.jp.mercari.com/guide/articles/177/" target="_blank" rel="noopener noreferrer" class="footer-link">ゆうゆうメルカリ便（ゆうパック）</a>
+          <a href="https://help.jp.mercari.com/guide/articles/1487/" target="_blank" rel="noopener noreferrer" class="footer-link">エコメルカリ便</a>
+          <a href="https://faq.fril.jp/hc/ja/articles/39120692440589-%E3%81%8B%E3%82%93%E3%81%9F%E3%82%93%E3%83%A9%E3%82%AF%E3%83%9E%E3%83%91%E3%83%83%E3%82%AF-%E6%97%A5%E6%9C%AC%E9%83%B5%E4%BE%BF-%E3%81%AE%E3%81%94%E5%88%A9%E7%94%A8%E6%96%B9%E6%B3%95" target="_blank" rel="noopener noreferrer" class="footer-link">かんたんラクマパック（日本郵便）</a>
+          <a href="https://faq.fril.jp/hc/ja/articles/39120722011405-%E3%81%8B%E3%82%93%E3%81%9F%E3%82%93%E3%83%A9%E3%82%AF%E3%83%9E%E3%83%91%E3%83%83%E3%82%AF-%E3%83%A4%E3%83%9E%E3%83%88%E9%81%8B%E8%BC%B8-%E3%81%AE%E3%81%94%E5%88%A9%E7%94%A8%E6%96%B9%E6%B3%95" target="_blank" rel="noopener noreferrer" class="footer-link">かんたんラクマパック（ヤマト）</a>
+          <a href="https://paypayfleamarket.yahoo.co.jp/contents/shipping" target="_blank" rel="noopener noreferrer" class="footer-link">Yahoo!フリマ配送ガイド</a>
+          <a href="https://auctions.yahoo.co.jp/guide/deliver/" target="_blank" rel="noopener noreferrer" class="footer-link">おてがる配送公式</a>
+        </div>
+        <p class="footer-disclaimer">
+          ※本ツールの計算結果は2026年12月3日時点の各社公式ガイドに基づく概算シミュレーションです。梱包後の膨らみや地域・キャンペーン・料金改定により実際の送料と異なる場合があります。発送前に必ず各フリマアプリ・配送会社の最新公式情報をご確認ください。
+        </p>
       </div>
-      <p class="footer-disclaimer">
-        ※本ツールの計算結果は2026年12月3日時点の各社公式ガイドに基づく概算シミュレーションです。梱包後の膨らみや地域・キャンペーン・料金改定により実際の送料と異なる場合があります。発送前に必ず各フリマアプリ・配送会社の最新公式情報をご確認ください。
-      </p>
-      <div class="footer-tools">
-        <span class="footer-sources-label">Minato Works ツール：</span>
-        <a href="https://minato-works-lab.github.io/" class="footer-link">Minato Works トップ</a>
-        <a href="#top" class="footer-link">フリマ送料 最安シミュレーター</a>
-        <a href="https://minato-works-lab.github.io/furima-profit-calc/" class="footer-link">フリマ利益・売価逆算シミュレーター</a>
+      <div class="footer-group footer-tools">
+        <span class="footer-sources-label">Minato Works ツール</span>
+        <div class="footer-links-row">
+          <a href="https://minato-works-lab.github.io/" class="footer-link">Minato Works トップ</a>
+          <a href="#top" class="footer-link">フリマ送料 最安シミュレーター</a>
+          <a href="https://minato-works-lab.github.io/furima-profit-calc/" class="footer-link">フリマ利益・売価逆算シミュレーター</a>
+        </div>
       </div>
-      <div class="footer-meta">
+      <div class="footer-group footer-meta">
         <span>運営：<a href="https://minato-works-lab.github.io/" class="footer-link">Minato Works</a>（ミナト）｜※本ページの一部リンクはプロモーション（PR）を含みます。</span>
         <span><a href="https://minato-works-lab.github.io/privacy.html" class="footer-link">プライバシーポリシー</a> ｜ <a href="https://x.com/minato_work_lab" target="_blank" rel="noopener noreferrer" class="footer-link">X (@minato_work_lab)</a> ｜ お問い合わせ：<a href="mailto:minato.works.lab@gmail.com" class="footer-link">minato.works.lab@gmail.com</a></span>
       </div>
