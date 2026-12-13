@@ -34,7 +34,7 @@
   // fitRule: maxL, maxW, maxH (sorted desc dimensions), maxSum, maxWeight (g)
   const METHODS = [
     // --- Mercari ---
-    { id: 'm_post_mini', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパケットポストmini', fee: 160, boxFee: 20, boxNote: '専用封筒20円', anon: true, track: true, maxL: 21.1, maxW: 16.8, maxH: 3.0, maxSum: 40.9, maxWeight: 2000, place: '郵便ポスト投函', note: '内寸21.1×16.8cm・ポスト投函可（目安厚さ3cm）' },
+    { id: 'm_post_mini', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパケットポストmini', fee: 160, boxFee: 20, boxNote: '専用封筒20円', anon: true, track: true, maxL: 21.1, maxW: 16.8, maxH: 3.0, maxSum: 40.9, maxWeight: 2000, place: '郵便ポスト投函', note: '内寸21.1×16.8cm・目安厚さ3cm・2kg以内（ポスト投函可）' },
     { id: 'm_nekopos', platform: 'mercari', carrier: 'らくらくメルカリ便', name: 'ネコポス', fee: 210, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 1000, place: 'ヤマト営業所・セブン・ファミマ等', note: '3辺合計60cm・長辺34cm・厚さ3cm・1kg以内' },
     { id: 'm_post_seal', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパケットポスト（シール）', fee: 215, boxFee: 5, boxNote: '専用シール5円', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 2000, place: '郵便ポスト投函', note: '3辺60cm・長辺34cm・ポスト投函可・2kg以内' },
     { id: 'm_yupacket', platform: 'mercari', carrier: 'ゆうゆうメルカリ便', name: 'ゆうパケット', fee: 230, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 1000, place: '郵便局・ローソン等', note: '3辺合計60cm・長辺34cm・厚さ3cm・1kg以内' },
@@ -60,7 +60,7 @@
     { id: 'm_tak200', platform: 'mercari', carrier: 'らくらくメルカリ便', name: '宅急便 200サイズ', fee: 2500, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 200, maxW: 200, maxH: 200, maxSum: 200, maxWeight: 30000, place: 'ヤマト営業所・集荷', note: '3辺合計200cm・30kg以内' },
 
     // --- Rakuten Rakuma ---
-    { id: 'r_post_mini', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパケットポストmini', fee: 150, boxFee: 20, boxNote: '専用封筒20円', anon: true, track: true, maxL: 21.1, maxW: 16.8, maxH: 3.0, maxSum: 40.9, maxWeight: 2000, place: '郵便ポスト投函', note: '内寸21.1×16.8cm・2kg以内' },
+    { id: 'r_post_mini', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパケットポストmini', fee: 150, boxFee: 20, boxNote: '専用封筒20円', anon: true, track: true, maxL: 21.1, maxW: 16.8, maxH: 3.0, maxSum: 40.9, maxWeight: 2000, place: '郵便ポスト投函', note: '内寸21.1×16.8cm・目安厚さ3cm・2kg以内（ポスト投函可）' },
     { id: 'r_post_seal', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパケットポスト（シール）', fee: 175, boxFee: 5, boxNote: '専用シール5円', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 2000, place: '郵便ポスト投函', note: '3辺60cm・長辺34cm・ポスト投函可・2kg以内' },
     { id: 'r_nekopos', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: 'ネコポス', fee: 200, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 1000, place: 'ヤマト営業所・セブン・ファミマ等', note: '3辺合計60cm・長辺34cm・厚さ3cm・1kg以内' },
     { id: 'r_yupacket', platform: 'rakuma', carrier: 'かんたんラクマパック(日本郵便)', name: 'ゆうパケット', fee: 200, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 1000, place: '郵便局・ローソン等', note: '3辺合計60cm・長辺34cm・厚さ3cm・1kg以内' },
@@ -83,7 +83,7 @@
     { id: 'r_tak200', platform: 'rakuma', carrier: 'かんたんラクマパック(ヤマト)', name: '宅急便 200サイズ', fee: 3350, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 170, maxW: 170, maxH: 170, maxSum: 200, maxWeight: 30000, place: 'ヤマト営業所のみ', note: '3辺合計200cm・30kg以内' },
 
     // --- Yahoo! Flea Market (Seller pays) ---
-    { id: 'y_post_mini', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパケットポストmini', fee: 160, boxFee: 20, boxNote: '専用封筒20円', anon: true, track: true, maxL: 21.1, maxW: 16.8, maxH: 3.0, maxSum: 40.9, maxWeight: 2000, place: '郵便ポスト投函', note: '内寸21.1×16.8cm・2kg以内' },
+    { id: 'y_post_mini', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパケットポストmini', fee: 160, boxFee: 20, boxNote: '専用封筒20円', anon: true, track: true, maxL: 21.1, maxW: 16.8, maxH: 3.0, maxSum: 40.9, maxWeight: 2000, place: '郵便ポスト投函', note: '内寸21.1×16.8cm・目安厚さ3cm・2kg以内（ポスト投函可）' },
     { id: 'y_nekopos', platform: 'yahoo', carrier: 'おてがる配送(ヤマト)', name: 'ネコポス', fee: 210, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 1000, place: 'ヤマト営業所・セブン・ファミマ等', note: '3辺合計60cm・長辺34cm・厚さ3cm・1kg以内' },
     { id: 'y_post_seal', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパケットポスト（シール）', fee: 210, boxFee: 5, boxNote: '専用シール5円', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 2000, place: '郵便ポスト投函', note: '3辺60cm・長辺34cm・ポスト投函可・2kg以内' },
     { id: 'y_yupacket', platform: 'yahoo', carrier: 'おてがる配送(日本郵便)', name: 'ゆうパケット', fee: 215, boxFee: 0, boxNote: '資材自由', anon: true, track: true, maxL: 34.0, maxW: 26.0, maxH: 3.0, maxSum: 60.0, maxWeight: 1000, place: '郵便局・ローソン等', note: '3辺合計60cm・長辺34cm・厚さ3cm・1kg以内' },
