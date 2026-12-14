@@ -145,6 +145,8 @@ test('index.html: required meta tags, security, SEO, and preserved constraints',
   assert.ok(html.includes('Minato Works'));
   assert.ok(html.includes('minato.works.lab@gmail.com'));
   assert.ok(html.includes('https://minato-works-lab.github.io/'), 'Must link to Minato Works portal');
+  assert.ok(html.includes('https://minato-works-lab.github.io/furima-template-maker/'), 'Must link to template maker');
+  assert.ok(html.includes('出品文作成へ →'), 'Header nav must link to template maker');
   assert.ok(html.includes('https://minato-works-lab.github.io/privacy.html'), 'Must link to privacy policy');
   assert.ok(html.includes('href="https://x.com/minato_work_lab"'), 'Must link to official X account');
   assert.ok(html.includes('id="mobile-sticky-bar"'), 'SP sticky summary bar container must exist');
