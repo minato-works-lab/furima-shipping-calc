@@ -229,6 +229,16 @@ body {
   font-weight: 700;
 }
 
+@media (max-width: 359px) {
+  .header-nav {
+    gap: 10px;
+  }
+
+  .nav-chip {
+    font-size: 12px;
+  }
+}
+
 @media (min-width: 768px) {
   .header-inner {
     flex-direction: row;
