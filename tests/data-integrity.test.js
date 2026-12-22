@@ -49,7 +49,7 @@ test('shipping-rates.js: schema and data integrity', () => {
   }
 });
 
-test('shipping-rates.js: verified official rates spot checks (2026-12-03)', () => {
+test('shipping-rates.js: verified official rates spot checks (2026-12-28)', () => {
   const { METHODS } = loadShippingData();
   const byId = Object.fromEntries(METHODS.map((m) => [m.id, m]));
 
@@ -65,9 +65,21 @@ test('shipping-rates.js: verified official rates spot checks (2026-12-03)', () =
   assert.equal(byId.r_tak60.fee, 650);
 
   assert.equal(byId.y_post_mini.fee, 160);
+  assert.equal(byId.y_nekopos.fee, 210);
   assert.equal(byId.y_post_seal.fee, 210);
   assert.equal(byId.y_yuplus.fee, 410);
-  assert.equal(byId.y_compact.fee, 490);
+  assert.equal(byId.y_compact.fee, 500);
+  assert.equal(byId.y_compact_thin.fee, 500);
+  assert.equal(byId.y_tak60.fee, 750);
+  assert.equal(byId.y_tak80.fee, 880);
+  assert.equal(byId.y_yup80.fee, 850);
+  assert.equal(byId.y_tak100.fee, 1080);
+  assert.equal(byId.y_tak120.fee, 1230);
+  assert.equal(byId.y_yup120.fee, 1200);
+  assert.equal(byId.y_tak140.fee, 1430);
+  assert.equal(byId.y_tak160.fee, 1730);
+  assert.equal(byId.y_tak180.fee, 2200);
+  assert.equal(byId.y_tak200.fee, 2600);
 
   assert.equal(byId.c_teikei.fee, 110);
   assert.equal(byId.c_teikei.anon, false);
