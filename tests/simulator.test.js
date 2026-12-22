@@ -369,7 +369,7 @@ test('Normal: initial boot renders defaults and cheapest method (Rakuma Yu-Packe
   assert.ok(items[1].textContent.includes('内寸21.1×16.8cm・目安厚さ3cm・2kg以内（ポスト投函可）'));
   assert.ok(items[2].textContent.includes('内寸21.1×16.8cm・目安厚さ3cm・2kg以内（ポスト投函可）'));
 
-  // Tie scenario: 120-size parcel (45x35x30, 4500g) gives 同額最安 to all 5 tied cards & sticky bar tie label
+  // Tie scenario: 120-size parcel (45x35x30, 4500g) gives 同額最安 to all 4 tied cards (1,200 yen); y_tak120 is 1,230 yen (+30)
   env.setInputs(45, 35, 30, 4500);
   assert.equal(env.byId.get('sample-input-badge').hidden, true);
   const tieItems = env.getListItems();
@@ -378,9 +378,10 @@ test('Normal: initial boot renders defaults and cheapest method (Rakuma Yu-Packe
   assert.ok(tieItems[1].textContent.includes('同額最安'));
   assert.ok(tieItems[2].textContent.includes('同額最安'));
   assert.ok(tieItems[3].textContent.includes('同額最安'));
-  assert.ok(tieItems[4].textContent.includes('同額最安'));
+  assert.equal(tieItems[4].textContent.includes('同額最安'), false);
+  assert.equal(tieItems[4].querySelector('.result-diff-line').textContent, '1位より30円高い');
   const tieSticky = env.byId.get('mobile-sticky-bar');
-  assert.ok(tieSticky.textContent.includes('同額最安（5件）'));
+  assert.ok(tieSticky.textContent.includes('同額最安（4件）'));
   assert.ok(tieSticky.textContent.includes('同額：ラクマ 1,200円'));
 });
 
