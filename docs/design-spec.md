@@ -3,7 +3,7 @@
 - **公開URL:** `https://minato-works-lab.github.io/furima-shipping-calc/`
 - **公式ポータル:** [Minato Works](https://minato-works-lab.github.io/)（[プライバシーポリシー](https://minato-works-lab.github.io/privacy.html)）
 - **連携ツール:** [フリマ利益・売価逆算シミュレーター](https://minato-works-lab.github.io/furima-profit-calc/) / [フリマ出品文・取引メッセージ作成](https://minato-works-lab.github.io/furima-template-maker/)
-- **最終更新:** 2026年12月14日
+- **最終更新:** 2026年12月28日
 
 ---
 
@@ -41,7 +41,7 @@ furima-shipping-calc/
 ローカルファイル直接参照（`file://`）と GitHub Pages（`https://`）の双方で CORS エラーなく動作するよう、IIFE により `Object.freeze` された `window.FURIMA_DATA` として公開している。
 
 - **アプリ区分（`PLATFORMS`）:** `mercari`（メルカリ）、`rakuma`（楽天ラクマ）、`yahoo`（Yahoo!フリマ）、`common`（各社共通・非匿名中心）
-- **配送メソッド（`METHODS`）：計76件（2026年12月3日公式確認済み）**
+- **配送メソッド（`METHODS`）：計76件（2026年12月28日公式確認済み）**
   - 各要素：`id`, `platform`, `carrier`, `name`, `fee`, `boxFee`, `boxNote`, `anon`, `track`, `maxL`, `maxW`, `maxH`, `maxSum`, `maxWeight`, `place`, `note`, `isEco`（任意）
   - 3社共通の `ゆうパケットポストmini` 補足は `内寸21.1×16.8cm・目安厚さ3cm・2kg以内（ポスト投函可）` に統一。
 - **荷物プリセット（`PRESETS`）：6種**（`card`, `book`, `shirt`, `cosme`, `shoes`, `large`）
@@ -84,7 +84,7 @@ furima-shipping-calc/
 
 ## 5. UI/UX・レスポンシブ設計
 
-- **カラー＆トーン：** ライトグレー（`#f5f6f8`）＋白サーフェス（`#ffffff`）＋枠線（`#d1d5db` / `#9ca3af`）＋インディゴネイビー（`#1e3a5f`）＋等幅数字（`tabular-nums`）。ファビコン（`#1e3a5f`/`#ffffff`/`#93c5fd`）およびヘッダー `[M]`＋`Minato Works` ロゴリンクをポータル・姉妹ツールと統一し、タイトル（`<h1>`）は `#top` アンカー、ナビは `利益計算へ →`・`出品文作成へ →`・`全ツール一覧`（幅 `320px` 狭幅時のコンパクト表示対応）、フッターにも3ツール相互導線を配置する。結果一覧見出し直下には `実質送料が安い順` ＋ `送料2026/12/03確認` と `結果をコピー` ボタンを配置する。
+- **カラー＆トーン：** ライトグレー（`#f5f6f8`）＋白サーフェス（`#ffffff`）＋枠線（`#d1d5db` / `#9ca3af`）＋インディゴネイビー（`#1e3a5f`）＋等幅数字（`tabular-nums`）。ファビコン（`#1e3a5f`/`#ffffff`/`#93c5fd`）およびヘッダー `[M]`＋`Minato Works` ロゴリンクをポータル・姉妹ツールと統一し、タイトル（`<h1>`）は `#top` アンカー、ナビは `利益計算へ →`・`出品文作成へ →`・`全ツール一覧`（幅 `320px` 狭幅時のコンパクト表示対応）、フッターにも3ツール相互導線を配置する。結果一覧見出し直下には `実質送料が安い順` ＋ `送料2026/12/28確認` と `結果をコピー` ボタンを配置する。
 - **PC（1024px以上）：** 左入力パネル（`380px` sticky、`padding-right: 24px`）＋右結果表示（節約アドバイス・左寄せ比較一覧）の2カラムワークスペース。寸法・重さ入力欄はフォーカス時に全選択する。
 - **SP（1023px以下）：** ヘッダー非固定（`position: static`）により可視域を確保し、`375×635` 初回表示で1位金額まで収容。幅 `320px` 横溢れゼロ・主要操作 `44px` タップ領域を確保する。1位カード（`.is-cheapest`）を `IntersectionObserver` で直接監視し、1位カードが画面外に出たときだけ画面下部 **追従サマリーバー（`#mobile-sticky-bar`）**（サービス名＋状態／金額／`2位` または `同額`／位置に応じた `比較を見る ↑`・`↓`）を表示する。PRセクションは初期3件＋折りたたみ・アウトラインボタン構成、料金早見表は横スクロール＋1列目 `position: sticky; left: 0` 固定。
 - **アクセシビリティ:** `:focus-visible` アウトライン、`aria-live="polite"`、`aria-pressed`、`aria-expanded`、`role="alert"`。
